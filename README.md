@@ -52,14 +52,26 @@
 .
 ├── README.md                                   # Этот файл
 │
-├── 📖 ДОКУМЕНТАЦИЯ
-│   ├── WIREGUARD_DEPLOYMENT_GUIDE.md          # Руководство по развертыванию
-│   ├── WIREGUARD_ADMIN_MANAGEMENT.md          # Руководство администратора
-│   ├── VPN_WINDOWS_CLIENT_SETUP_WIREGUARD.md  # Инструкция для пользователей
-│   ├── WIREGUARD_MIGRATION_SUMMARY.md         # Сводка миграции с OpenVPN
-│   └── ARCHITECTURE.md                         # Архитектура системы
+├── 📖 docs/                                    # Документация
+│   ├── wireguard/                              # WireGuard документация
+│   │   ├── WIREGUARD_DEPLOYMENT_GUIDE.md      # Руководство по развертыванию
+│   │   ├── WIREGUARD_ADMIN_MANAGEMENT.md      # Руководство администратора
+│   │   ├── VPN_WINDOWS_CLIENT_SETUP_WIREGUARD.md  # Инструкция для Windows
+│   │   └── WIREGUARD_MIGRATION_SUMMARY.md     # Сводка миграции
+│   │
+│   ├── openvpn/                                # OpenVPN документация (архив)
+│   │   ├── DEPLOYMENT_GUIDE.md                # Старое руководство
+│   │   ├── ADMIN_CLIENT_MANAGEMENT.md         # Управление клиентами
+│   │   └── VPN_WINDOWS_CLIENT_SETUP.md        # Инструкция для Windows
+│   │
+│   └── guides/                                 # Общие руководства
+│       ├── ARCHITECTURE.md                     # Архитектура системы
+│       ├── ROADMAP.md                          # План развития
+│       ├── TESTING_CHECKLIST.md               # Чеклист тестирования
+│       ├── PROJECT_AUDIT.md                    # Аудит проекта
+│       └── ДЛЯ_ДРУГА.md                        # Простое объяснение
 │
-├── ⚙️ КОНФИГУРАЦИИ СЕРВЕРА (config-server/)
+├── ⚙️ config-server/                           # Конфигурации сервера
 │   ├── 01-system-info.conf                    # Информация о системе
 │   ├── 02-wireguard-server.conf               # Конфигурация WireGuard
 │   ├── 03-iptables-firewall-wireguard.conf    # Правила firewall
@@ -71,11 +83,32 @@
 │   ├── 09-firewall-statistics.conf            # Статистика firewall
 │   └── README.md                               # Описание конфигураций
 │
-└── 👥 КЛИЕНТСКИЕ ФАЙЛЫ (wireguard-clients/)
-    ├── client1.conf                            # Шаблон клиента 1
-    ├── client2.conf                            # Шаблон клиента 2
-    ├── client3.conf                            # Шаблон клиента 3
-    └── create-client.sh                        # Скрипт создания клиентов
+├── 👥 wireguard-clients/                       # Клиентские конфигурации
+│   ├── client1.conf                            # Шаблон клиента 1
+│   ├── client2.conf                            # Шаблон клиента 2
+│   ├── client3.conf                            # Шаблон клиента 3
+│   └── create-client.sh                        # Скрипт создания клиентов
+│
+├── 🛠️ monitoring/                              # Мониторинг и статистика
+│   └── stats.sh                                # Скрипт сбора статистики
+│
+├── 🔧 scripts/                                 # Вспомогательные скрипты
+│   ├── setup-rdp.ps1                           # Настройка RDP
+│   └── upload-to-github.ps1                    # Загрузка на GitHub
+│
+├── 🔑 keys/                                    # SSH ключи
+│   ├── ssh-key-1775144646793                   # Приватный ключ
+│   └── ssh-key-1775144646793.pub               # Публичный ключ
+│
+├── 📦 client-configs/                          # Клиентские конфиги (архив)
+│   ├── client1.ovpn                            # OpenVPN конфиг 1
+│   ├── ivanov_a.ovpn                           # OpenVPN конфиг 2
+│   └── oralbayev_b.ovpn                        # OpenVPN конфиг 3
+│
+└── 📸 images/                                  # Скриншоты (35 файлов)
+    ├── image-1.png
+    ├── image-2.png
+    └── ...
 ```
 
 ---
@@ -126,11 +159,12 @@ sudo systemctl restart wg-quick@wg0
 
 | Документ | Описание | Для кого |
 |----------|----------|----------|
-| [WIREGUARD_DEPLOYMENT_GUIDE.md](WIREGUARD_DEPLOYMENT_GUIDE.md) | Полное руководство по развертыванию | Администратор |
-| [WIREGUARD_ADMIN_MANAGEMENT.md](WIREGUARD_ADMIN_MANAGEMENT.md) | Управление сервером и клиентами | Администратор |
-| [VPN_WINDOWS_CLIENT_SETUP_WIREGUARD.md](VPN_WINDOWS_CLIENT_SETUP_WIREGUARD.md) | Инструкция по подключению | Пользователь |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Архитектура системы | Все |
-| [WIREGUARD_MIGRATION_SUMMARY.md](WIREGUARD_MIGRATION_SUMMARY.md) | Сводка миграции с OpenVPN | Администратор |
+| [docs/wireguard/WIREGUARD_DEPLOYMENT_GUIDE.md](docs/wireguard/WIREGUARD_DEPLOYMENT_GUIDE.md) | Полное руководство по развертыванию | Администратор |
+| [docs/wireguard/WIREGUARD_ADMIN_MANAGEMENT.md](docs/wireguard/WIREGUARD_ADMIN_MANAGEMENT.md) | Управление сервером и клиентами | Администратор |
+| [docs/wireguard/VPN_WINDOWS_CLIENT_SETUP_WIREGUARD.md](docs/wireguard/VPN_WINDOWS_CLIENT_SETUP_WIREGUARD.md) | Инструкция по подключению | Пользователь |
+| [docs/guides/ARCHITECTURE.md](docs/guides/ARCHITECTURE.md) | Архитектура системы | Все |
+| [docs/wireguard/WIREGUARD_MIGRATION_SUMMARY.md](docs/wireguard/WIREGUARD_MIGRATION_SUMMARY.md) | Сводка миграции с OpenVPN | Администратор |
+| [docs/guides/ДЛЯ_ДРУГА.md](docs/guides/ДЛЯ_ДРУГА.md) | Простое объяснение проекта | Все |
 
 ### Конфигурации
 
