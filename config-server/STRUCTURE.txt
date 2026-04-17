@@ -1,0 +1,214 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                    СТРУКТУРА КОНФИГУРАЦИЙ СЕРВЕРА                          ║
+║                         Ubuntu 24.04 LTS VPN/Firewall                      ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+config-server/
+│
+├── 📋 INDEX.md                          [Индекс всех конфигураций]
+│   └─ Быстрая навигация по всем файлам
+│   └─ Таблица важности конфигураций
+│   └─ Быстрые команды
+│
+├── 📖 README.md                         [Главное описание]
+│   └─ Описание проекта
+│   └─ Структура файлов
+│   └─ Инструкции по использованию
+│   └─ Команды управления
+│
+├── 📄 STRUCTURE.txt                     [Этот файл]
+│   └─ Визуальная структура проекта
+│
+├── 🖥️  01-system-info.conf              [Системная информация]
+│   ├─ OS: Ubuntu 24.04.4 LTS
+│   ├─ Kernel: 6.8.0-107-generic
+│   ├─ Hostname: compute-vm-4-4-20-ssd-1775144711102
+│   ├─ External IP: 94.131.92.101
+│   ├─ Internal IP: 10.128.0.19/24
+│   └─ VPN Network: 10.8.0.0/24
+│
+├── 🔐 02-openvpn-server.conf            [OpenVPN конфигурация]
+│   ├─ Port: 1194 (UDP)
+│   ├─ Protocol: UDP
+│   ├─ Cipher: AES-256-GCM
+│   ├─ Auth: SHA256
+│   ├─ Compression: LZ4-v2
+│   ├─ Max Clients: 50
+│   ├─ VPN Subnet: 10.8.0.0/24
+│   └─ Status: Active (running)
+│
+├── 🛡️  03-iptables-firewall.conf        [Firewall правила]
+│   ├─ INPUT Policy: DROP
+│   ├─ FORWARD Policy: DROP
+│   ├─ OUTPUT Policy: ACCEPT
+│   ├─ Blocked Packets: 267,791
+│   ├─ Protection:
+│   │   ├─ Fragmented packets
+│   │   ├─ INVALID packets
+│   │   ├─ XMAS scan
+│   │   ├─ NULL scan
+│   │   └─ ICMP flood (rate limited)
+│   ├─ Allowed Ports:
+│   │   ├─ 22 (SSH)
+│   │   ├─ 1194 (OpenVPN UDP)
+│   │   ├─ 443 (HTTPS)
+│   │   └─ 3389 (RDP)
+│   └─ NAT:
+│       ├─ Masquerading for 10.128.0.0/24
+│       └─ Masquerading for 10.8.0.0/24
+│
+├── ⚙️  04-sysctl-kernel.conf            [Параметры ядра]
+│   ├─ IP Forwarding: Enabled
+│   ├─ TCP SYN Cookies: Enabled
+│   ├─ RP Filter: 2 (loose mode)
+│   ├─ Connection Tracking:
+│   │   ├─ Max: 65,536
+│   │   ├─ Current: 17
+│   │   └─ Usage: 0.03%
+│   ├─ TCP Optimization:
+│   │   ├─ Max SYN Backlog: 256
+│   │   ├─ SYN Retries: 6
+│   │   └─ FIN Timeout: 60
+│   └─ Timeouts:
+│       ├─ TCP Established: 432000s
+│       ├─ TCP Time Wait: 120s
+│       ├─ UDP: 30s
+│       └─ ICMP: 30s
+│
+├── 🌐 05-network-interfaces.conf        [Сетевые интерфейсы]
+│   ├─ eth0 (Physical):
+│   │   ├─ IP: 10.128.0.19/24
+│   │   ├─ MAC: d0:0d:10:0c:49:31
+│   │   ├─ MTU: 1500
+│   │   └─ State: UP
+│   ├─ tun0 (VPN Tunnel):
+│   │   ├─ IP: 10.8.0.1
+│   │   ├─ Peer: 10.8.0.2/32
+│   │   ├─ MTU: 1500
+│   │   └─ State: UP
+│   ├─ lo (Loopback):
+│   │   ├─ IP: 127.0.0.1/8
+│   │   └─ State: UP
+│   └─ Routing Table:
+│       ├─ default → 10.128.0.1 (eth0)
+│       ├─ 10.8.0.0/24 → tun0
+│       └─ 10.128.0.0/24 → eth0
+│
+├── 🔑 06-ssh-server.conf                [SSH конфигурация]
+│   ├─ Port: 22
+│   ├─ Authentication: Keys only
+│   ├─ Password Auth: Disabled
+│   ├─ X11 Forwarding: Enabled
+│   ├─ PAM: Enabled
+│   ├─ Status: Active (running)
+│   └─ Security: High
+│
+├── 🌍 07-dns-hosts.conf                 [DNS и Hosts]
+│   ├─ DNS Resolver: systemd-resolved
+│   ├─ Local DNS: 127.0.0.53
+│   ├─ Search Domains:
+│   │   ├─ kz1.internal
+│   │   └─ auto.internal
+│   ├─ VPN DNS (pushed to clients):
+│   │   ├─ 8.8.8.8 (Google)
+│   │   └─ 8.8.4.4 (Google)
+│   └─ Hosts File:
+│       ├─ 127.0.0.1 → localhost
+│       └─ 127.0.1.1 → compute-vm-...
+│
+├── 🔧 08-services-status.conf           [Статус сервисов]
+│   ├─ Total Running: 31 services
+│   ├─ Security Services:
+│   │   ├─ openvpn-server@server ✓
+│   │   ├─ ssh ✓
+│   │   ├─ strongswan-starter ✓
+│   │   └─ xl2tpd ✓
+│   ├─ Network Services:
+│   │   ├─ NetworkManager ✓
+│   │   ├─ systemd-networkd ✓
+│   │   ├─ systemd-resolved ✓
+│   │   └─ systemd-timesyncd ✓
+│   ├─ System Services:
+│   │   ├─ systemd-journald ✓
+│   │   ├─ rsyslog ✓
+│   │   ├─ cron ✓
+│   │   └─ dbus ✓
+│   └─ Listening Ports:
+│       ├─ 22 (SSH)
+│       ├─ 53 (DNS - local)
+│       └─ 1194 (OpenVPN)
+│
+└── 📊 09-firewall-statistics.conf       [Статистика]
+    ├─ Connection Tracking:
+    │   ├─ Current: 17
+    │   ├─ Maximum: 65,536
+    │   └─ Usage: 0.03%
+    ├─ Firewall Stats:
+    │   ├─ INPUT Dropped: 267,791 packets
+    │   ├─ INPUT Dropped: 13.2 MB
+    │   ├─ OUTPUT Sent: 508,274 packets
+    │   └─ OUTPUT Sent: 110.5 MB
+    ├─ NAT Stats:
+    │   ├─ PREROUTING: 341,347 packets
+    │   ├─ POSTROUTING: 163 packets
+    │   └─ Masquerading: Active
+    ├─ VPN Stats:
+    │   ├─ Server: Running
+    │   ├─ Uptime: 5+ days
+    │   ├─ Clients Created: 2
+    │   └─ Current Connections: Check logs
+    ├─ Network Activity:
+    │   ├─ Incoming: ~17.8 MB
+    │   ├─ Outgoing: ~110.6 MB
+    │   └─ Ratio: 1:6.2
+    └─ Security Level: HIGH ✓
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║                              СТАТИСТИКА                                    ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+📁 Всего файлов: 11
+📄 Конфигураций: 9
+📋 Документации: 2
+
+🔐 Уровень безопасности: ВЫСОКИЙ
+✅ Firewall: Активен
+✅ VPN: Работает
+✅ SSH: Защищен
+✅ NAT: Настроен
+
+📊 Производительность:
+   CPU: Минимальная нагрузка
+   Memory: 1.7M (OpenVPN)
+   Connections: 17 / 65,536 (0.03%)
+   Network: Стабильная
+
+🎯 Статус: Готов к продакшену
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║                          БЫСТРЫЙ ДОСТУП                                    ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+📖 Начните с:        README.md
+🔍 Навигация:        INDEX.md
+📊 Итоги:            ../SERVER_CONFIG_SUMMARY.md
+
+🔐 Безопасность:     02, 03, 06
+🌐 Сеть:             05, 07
+⚙️  Система:         01, 04, 08
+📈 Мониторинг:       09
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║                         КОНТАКТЫ                                           ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+🖥️  Сервер:    compute-vm-4-4-20-ssd-1775144711102
+🌍 IP:         94.131.92.101
+👤 Админ:      ali
+🔑 SSH:        ssh -i ssh-key ali@94.131.92.101
+📅 Дата:       17 апреля 2026
+✅ Статус:     Продакшен
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║                    Конфигурация проверена и задокументирована              ║
+╚════════════════════════════════════════════════════════════════════════════╝
