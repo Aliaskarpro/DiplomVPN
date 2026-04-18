@@ -1,0 +1,33 @@
+Chain INPUT (policy DROP 288K packets, 14M bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+   29  1544 LOG        6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp flags:0x17/0x02 limit: avg 1/sec burst 3 LOG flags 0 level 4 prefix "SYN-FLOOD: "
+    0     0 LOG        6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp flags:0x3F/0x00 LOG flags 0 level 4 prefix "PORT-SCAN-NULL: "
+    0     0 LOG        6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp flags:0x3F/0x3F LOG flags 0 level 4 prefix "PORT-SCAN-XMAS: "
+    0     0 LOG        6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp flags:0x11/0x01 LOG flags 0 level 4 prefix "PORT-SCAN-FIN: "
+    0     0 LOG        0    --  *      *       0.0.0.0/0            0.0.0.0/0            state INVALID LOG flags 0 level 4 prefix "INVALID-PACKET: "
+ 2543  148K ACCEPT     6    --  wg0    *       0.0.0.0/0            0.0.0.0/0            tcp dpt:3389 /* RDP from WireGuard interface */
+    0     0 ACCEPT     6    --  *      *       10.9.0.0/24          0.0.0.0/0            tcp dpt:3389 /* RDP only from WireGuard VPN */
+  682  102K ACCEPT     0    --  lo     *       0.0.0.0/0            0.0.0.0/0           
+ 761K  624M ACCEPT     0    --  *      *       0.0.0.0/0            0.0.0.0/0            state RELATED,ESTABLISHED
+39804 2371K ACCEPT     6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:22
+    0     0 DROP       0    -f  *      *       0.0.0.0/0            0.0.0.0/0           
+ 2711  112K DROP       0    --  *      *       0.0.0.0/0            0.0.0.0/0            state INVALID
+    0     0 DROP       6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp flags:0x3F/0x3F
+    0     0 DROP       6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp flags:0x3F/0x00
+15421 1012K ACCEPT     1    --  *      *       0.0.0.0/0            0.0.0.0/0            limit: avg 1/sec burst 1
+18088 1230K DROP       1    --  *      *       0.0.0.0/0            0.0.0.0/0           
+   47  5829 ACCEPT     17   --  *      *       0.0.0.0/0            0.0.0.0/0            udp dpt:443
+   44  6004 ACCEPT     17   --  *      *       0.0.0.0/0            0.0.0.0/0            udp dpt:51820
+
+Chain FORWARD (policy DROP 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+ 212K  229M ACCEPT     0    --  *      *       0.0.0.0/0            0.0.0.0/0            state RELATED,ESTABLISHED
+    0     0 ACCEPT     0    --  *      *       10.128.0.0/24        0.0.0.0/0           
+ 3003  712K ACCEPT     0    --  wg0    *       0.0.0.0/0            0.0.0.0/0           
+    0     0 ACCEPT     0    --  *      wg0     0.0.0.0/0            0.0.0.0/0           
+
+Chain OUTPUT (policy ACCEPT 762K packets, 297M bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+ 1507 60512 ACCEPT     6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp spt:443
+    8  1510 ACCEPT     0    --  *      tun0    0.0.0.0/0            0.0.0.0/0           
+  682  102K ACCEPT     0    --  *      lo      0.0.0.0/0            0.0.0.0/0           
