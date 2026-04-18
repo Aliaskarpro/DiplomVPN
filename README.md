@@ -1,10 +1,13 @@
-# 🔐 VPN Firewall Server - Дипломный проект
+# 🔐 VPN Firewall Server + Remote Desktop - Дипломный проект
 
 ## 📋 Описание проекта
 
-Система межсетевого экранирования с VPN на базе **Ubuntu 24.04 LTS** и **WireGuard**.
+Система межсетевого экранирования с VPN на базе **Ubuntu 24.04 LTS**, **WireGuard** и **удаленным рабочим столом (RDP/XRDP)**.
 
-Проект включает полную настройку firewall с защитой от атак, VPN сервер для безопасного удаленного доступа, и подробную документацию.
+Проект включает полную настройку firewall с защитой от атак, VPN сервер для безопасного удаленного доступа, удаленный рабочий стол с графическим интерфейсом, и подробную документацию.
+
+**Последнее обновление:** 19 апреля 2026  
+**Версия:** 2.0
 
 ---
 
@@ -17,6 +20,8 @@
 - **VPN подсеть:** 10.9.0.0/24
 - **VPN протокол:** WireGuard
 - **Порт VPN:** 51820/UDP
+- **RDP порт:** 3389/TCP (только через VPN)
+- **Графическая среда:** XFCE4
 
 ---
 
@@ -35,7 +40,15 @@
 - Аутентификация криптографическими ключами
 - Автоматическое переподключение
 - Поддержка всех платформ (Windows, Linux, macOS, Android, iOS)
-- В 3-5 раз быстрее OpenVPN
+- Высокая производительность и низкая задержка
+- 3 активных клиента (client1, client2, client3)
+
+### ✅ Удаленный рабочий стол (RDP)
+- XRDP сервер с графическим интерфейсом XFCE4
+- Доступ только через VPN (безопасность)
+- Подключение через внутренний IP: 10.128.0.19
+- Пользователь ali настроен для доступа
+- Firewall защищает от прямого доступа из интернета
 
 ### ✅ Безопасность
 - SSH доступ только по ключам
@@ -58,10 +71,6 @@
 │   │   ├── WIREGUARD_ADMIN_MANAGEMENT.md      # Руководство администратора
 │   │   ├── VPN_WINDOWS_CLIENT_SETUP_WIREGUARD.md  # Инструкция для Windows
 │   │   └── WIREGUARD_MIGRATION_SUMMARY.md     # Сводка миграции
-│   │
-│   ├── openvpn/                                # OpenVPN документация (архив)
-│   │   ├── DEPLOYMENT_GUIDE.md                # Старое руководство
-│   │   ├── ADMIN_CLIENT_MANAGEMENT.md         # Управление клиентами
 │   │   └── VPN_WINDOWS_CLIENT_SETUP.md        # Инструкция для Windows
 │   │
 │   └── guides/                                 # Общие руководства
@@ -100,11 +109,6 @@
 │   ├── ssh-key-1775144646793                   # Приватный ключ
 │   └── ssh-key-1775144646793.pub               # Публичный ключ
 │
-├── 📦 client-configs/                          # Клиентские конфиги (архив)
-│   ├── client1.ovpn                            # OpenVPN конфиг 1
-│   ├── ivanov_a.ovpn                           # OpenVPN конфиг 2
-│   └── oralbayev_b.ovpn                        # OpenVPN конфиг 3
-│
 └── 📸 images/                                  # Скриншоты (35 файлов)
     ├── image-1.png
     ├── image-2.png
@@ -119,7 +123,7 @@
 
 1. **Подключитесь к серверу:**
 ```bash
-ssh -i ssh-key ali@94.131.92.101
+ssh -i keys/ssh-key-1775144646793 ali@94.131.92.101
 ```
 
 2. **Проверьте статус WireGuard:**
@@ -128,28 +132,40 @@ sudo systemctl status wg-quick@wg0
 sudo wg show
 ```
 
-3. **Создайте нового клиента:**
+3. **Проверьте статус XRDP:**
+```bash
+sudo systemctl status xrdp
+```
+
+4. **Создайте нового клиента:**
 ```bash
 cd ~/wireguard-clients
 ./create-client.sh имя_клиента
 ```
 
-4. **Добавьте клиента в конфигурацию:**
-```bash
-sudo nano /etc/wireguard/wg0.conf
-# Добавьте секцию [Peer] из вывода скрипта
-sudo systemctl restart wg-quick@wg0
-```
-
 ### Для пользователя (Windows)
 
+#### Шаг 1: Подключение к VPN
+
 1. Скачайте WireGuard: https://www.wireguard.com/install/
-2. Получите файл конфигурации от администратора (например, `client1.conf`)
+2. Получите файл конфигурации от администратора (например, `client1-REAL.conf`)
 3. Импортируйте файл в WireGuard
 4. Нажмите "Activate"
-5. Готово! Вы подключены к VPN
+5. Проверьте подключение: `ping 10.9.0.1`
 
-**Подробная инструкция:** [VPN_WINDOWS_CLIENT_SETUP_WIREGUARD.md](VPN_WINDOWS_CLIENT_SETUP_WIREGUARD.md)
+#### Шаг 2: Подключение к удаленному рабочему столу
+
+1. Убедитесь, что VPN активен
+2. Откройте "Подключение к удаленному рабочему столу" (Win+R → mstsc)
+3. Введите: `10.128.0.19`
+4. Логин: `ali`
+5. Пароль: `VpnPass2026!`
+
+**Важно:** RDP работает только через внутренний IP (10.128.0.19). Внешний IP (94.131.92.101) заблокирован для RDP в целях безопасности.
+
+**Подробные инструкции:**
+- VPN: [docs/wireguard/VPN_WINDOWS_CLIENT_SETUP_WIREGUARD.md](docs/wireguard/VPN_WINDOWS_CLIENT_SETUP_WIREGUARD.md)
+- RDP: [docs/guides/QUICK_RDP_GUIDE.md](docs/guides/QUICK_RDP_GUIDE.md)
 
 ---
 
@@ -161,9 +177,11 @@ sudo systemctl restart wg-quick@wg0
 |----------|----------|----------|
 | [docs/wireguard/WIREGUARD_DEPLOYMENT_GUIDE.md](docs/wireguard/WIREGUARD_DEPLOYMENT_GUIDE.md) | Полное руководство по развертыванию | Администратор |
 | [docs/wireguard/WIREGUARD_ADMIN_MANAGEMENT.md](docs/wireguard/WIREGUARD_ADMIN_MANAGEMENT.md) | Управление сервером и клиентами | Администратор |
-| [docs/wireguard/VPN_WINDOWS_CLIENT_SETUP_WIREGUARD.md](docs/wireguard/VPN_WINDOWS_CLIENT_SETUP_WIREGUARD.md) | Инструкция по подключению | Пользователь |
+| [docs/wireguard/VPN_WINDOWS_CLIENT_SETUP_WIREGUARD.md](docs/wireguard/VPN_WINDOWS_CLIENT_SETUP_WIREGUARD.md) | Инструкция по подключению к VPN | Пользователь |
+| [docs/guides/QUICK_RDP_GUIDE.md](docs/guides/QUICK_RDP_GUIDE.md) | Быстрая инструкция по RDP | Пользователь |
+| [docs/guides/WINDOWS_RDP_SETUP.md](docs/guides/WINDOWS_RDP_SETUP.md) | Подробная настройка RDP | Администратор |
+| [docs/guides/RDP_VPN_ONLY_SETUP.md](docs/guides/RDP_VPN_ONLY_SETUP.md) | Настройка RDP только через VPN | Администратор |
 | [docs/guides/ARCHITECTURE.md](docs/guides/ARCHITECTURE.md) | Архитектура системы | Все |
-| [docs/wireguard/WIREGUARD_MIGRATION_SUMMARY.md](docs/wireguard/WIREGUARD_MIGRATION_SUMMARY.md) | Сводка миграции с OpenVPN | Администратор |
 | [docs/guides/ДЛЯ_ДРУГА.md](docs/guides/ДЛЯ_ДРУГА.md) | Простое объяснение проекта | Все |
 
 ### Конфигурации
@@ -193,7 +211,24 @@ sudo systemctl status wg-quick@wg0
 sudo wg show
 ```
 
-### Управление Firewall
+### Управление XRDP
+
+```bash
+# Запустить
+sudo systemctl start xrdp
+
+# Остановить
+sudo systemctl stop xrdp
+
+# Перезапустить
+sudo systemctl restart xrdp
+
+# Статус
+sudo systemctl status xrdp
+
+# Логи
+sudo tail -50 /var/log/xrdp-sesman.log
+```
 
 ```bash
 # Просмотр правил
@@ -254,11 +289,11 @@ ip addr show
 
 ### Производительность WireGuard
 
-- **Скорость:** В 3-5 раз быстрее OpenVPN
+- **Скорость:** Высокая пропускная способность
 - **Latency:** <1ms дополнительной задержки
-- **CPU:** ~10% от нагрузки OpenVPN
-- **Память:** ~50MB (против 100-150MB у OpenVPN)
-- **Код:** 4,000 строк (против 400,000 у OpenVPN)
+- **CPU:** Минимальная нагрузка
+- **Память:** ~50MB
+- **Код:** 4,000 строк кода
 
 ### Криптография
 
@@ -378,8 +413,15 @@ ping 10.9.0.X
 
 ## 📅 История версий
 
+### v2.0 (19 апреля 2026)
+- ✅ Добавлен удаленный рабочий стол (XRDP + XFCE4)
+- ✅ Настроена безопасность RDP (доступ только через VPN)
+- ✅ Обновлена документация
+- ✅ Проверена синхронность с сервером
+- ✅ Добавлены инструкции по RDP
+
 ### v1.0 (17 апреля 2026)
-- ✅ Миграция с OpenVPN на WireGuard
+- ✅ Развертывание WireGuard VPN
 - ✅ Настройка firewall (iptables)
 - ✅ Создание документации
 - ✅ Создание клиентских конфигураций

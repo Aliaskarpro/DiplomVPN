@@ -35,16 +35,7 @@ DiplomVPN/
 | `WIREGUARD_DEPLOYMENT_GUIDE.md` | Полное руководство по развертыванию WireGuard |
 | `WIREGUARD_ADMIN_MANAGEMENT.md` | Управление сервером и клиентами |
 | `VPN_WINDOWS_CLIENT_SETUP_WIREGUARD.md` | Инструкция для пользователей Windows |
-| `WIREGUARD_MIGRATION_SUMMARY.md` | Сводка миграции с OpenVPN на WireGuard |
-
-### docs/openvpn/ - OpenVPN документация (архив)
-
-| Файл | Описание |
-|------|----------|
-| `DEPLOYMENT_GUIDE.md` | Старое руководство по OpenVPN |
-| `ADMIN_CLIENT_MANAGEMENT.md` | Управление OpenVPN клиентами |
-| `VPN_WINDOWS_CLIENT_SETUP.md` | Инструкция для OpenVPN |
-| `EXAMPLE_CLIENT_CREATION.md` | Примеры создания клиентов |
+| `WIREGUARD_DEPLOYMENT_GUIDE.md` | Руководство по развертыванию WireGuard |
 
 ### docs/guides/ - Общие руководства
 
@@ -136,16 +127,6 @@ SSH ключи для доступа к серверу.
 
 ---
 
-## 📦 client-configs/ - Архив конфигураций
-
-Старые клиентские конфигурации OpenVPN (архив).
-
-| Файл | Описание |
-|------|----------|
-| `client1.ovpn` | OpenVPN конфигурация клиента 1 |
-| `ivanov_a.ovpn` | OpenVPN конфигурация для Иванова |
-| `oralbayev_b.ovpn` | OpenVPN конфигурация для Оралбаева |
-
 ---
 
 ## 📸 images/ - Скриншоты
@@ -202,7 +183,7 @@ images/
 - ✅ Обновлена документация
 
 ### v1.0 (17 апреля 2026)
-- ✅ Миграция с OpenVPN на WireGuard
+- ✅ Развертывание WireGuard VPN
 - ✅ Создана полная документация
 - ✅ Настроен firewall
 - ✅ Загружено на GitHub

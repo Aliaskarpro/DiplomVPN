@@ -44,10 +44,10 @@ echo -e "${YELLOW}[*] Сохранение сетевых конфигов...${N
 tar -czf "$BACKUP_DIR/network_$TIMESTAMP.tar.gz" /etc/network 2>/dev/null || true
 echo -e "${GREEN}[+] Сетевые конфиги сохранены${NC}"
 
-# 4. Сохранить OpenVPN конфиги (если есть)
-if [ -d /etc/openvpn ]; then
-    echo -e "${YELLOW}[*] Сохранение OpenVPN конфигов...${NC}"
-    tar -czf "$BACKUP_DIR/openvpn_$TIMESTAMP.tar.gz" /etc/openvpn --exclude='*.log' 2>/dev/null || true
+# 4. Сохранить WireGuard конфиги
+if [ -d /etc/wireguard ]; then
+    echo -e "${YELLOW}[*] Сохранение WireGuard конфигов...${NC}"
+    tar -czf "$BACKUP_DIR/wireguard_$TIMESTAMP.tar.gz" /etc/wireguard --exclude='*.log' 2>/dev/null || true
     echo -e "${GREEN}[+] OpenVPN конфиги сохранены${NC}"
 fi
 
