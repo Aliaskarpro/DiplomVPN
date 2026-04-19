@@ -588,6 +588,12 @@ def control_rdp(action):
 def get_rdp_users():
     """Get RDP users"""
     try:
+        excluded_users = set(
+            user.strip()
+            for user in os.environ.get('RDP_USERS_EXCLUDE', 'ali').split(',')
+            if user.strip()
+        )
+
         users = []
         user_result = run_command('cat /etc/passwd | grep "/home"')
         
@@ -597,6 +603,8 @@ def get_rdp_users():
                 parts = line.split(':')
                 if len(parts) >= 6:
                     username = parts[0]
+                    if username in excluded_users:
+                        continue
                     
                     # Check last login
                     last_login_result = run_command(f'last -1 {username} | head -1')

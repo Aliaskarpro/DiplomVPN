@@ -30,7 +30,15 @@ function formatUpdatedAt(iso?: string): string {
     return 'n/a';
   }
   const date = new Date(iso);
-  return date.toLocaleString('ru-RU');
+  return date.toLocaleString('ru-RU', {
+    timeZone: 'Etc/GMT-5',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  });
 }
 
 export function DashboardPage() {
@@ -44,7 +52,7 @@ export function DashboardPage() {
           <p className="mt-2 text-gray-600">Мониторинг системы VPN и RDP в реальном времени.</p>
         </div>
         <p className="text-sm text-gray-500">
-          Обновлено: {formatUpdatedAt(data?.timestamp)} {isFetching ? '• синхронизация...' : ''}
+          Обновлено: {formatUpdatedAt(data?.timestamp)} (UTC+5) {isFetching ? '• синхронизация...' : ''}
         </p>
       </div>
 

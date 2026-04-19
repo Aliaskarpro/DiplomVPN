@@ -1,5 +1,8 @@
 import uuid
 import secrets
+import re
+import subprocess
+import os
 from datetime import datetime
 from sqlalchemy.orm import Session
 from sqlalchemy import or_, and_
@@ -13,7 +16,7 @@ from models import (
 from ssh_client import SSHClient
 
 logger = logging.getLogger(__name__)
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
 
 class AccountService:
     """Business logic layer for account operations."""
@@ -28,7 +31,10 @@ class AccountService:
         email: str,
         password: str = None
     ) -> Account:
-        """Create new account with VPN client."""
+        """Create new account with VPN client and RDP user."""
+        if not re.fullmatch(r"[a-z_][a-z0-9_-]{2,31}", username):
+            raise ValueError("Username must match Linux username format: [a-z_][a-z0-9_-]{2,31}")
+
         # Generate password if not provided
         if not password:
             password = secrets.token_urlsafe(12)
@@ -52,14 +58,28 @@ class AccountService:
         next_num = max(existing_nums) + 1 if existing_nums else 2
         vpn_ip = f"10.9.0.{next_num}"
         
-        # Create VPN client via SSH
+        # Create VPN client and RDP user. Prefer SSH, then local provisioning as fallback.
         try:
+            public_key = None
+            private_key = None
+
             if self.ssh_client:
-                public_key, private_key = self.ssh_client.create_vpn_client(username, vpn_ip)
+                try:
+                    public_key, private_key = self.ssh_client.create_vpn_client(username, vpn_ip)
+                except Exception as ssh_error:
+                    logger.warning(f"SSH VPN client creation failed, trying local provisioning: {ssh_error}")
+                    public_key, private_key = self._create_vpn_client_local(vpn_ip)
             else:
-                # Mock for development
-                public_key = secrets.token_urlsafe(32)
-                private_key = secrets.token_urlsafe(32)
+                public_key, private_key = self._create_vpn_client_local(vpn_ip)
+
+            if self.ssh_client:
+                try:
+                    self.ssh_client.create_rdp_user(username, password)
+                except Exception as ssh_error:
+                    logger.warning(f"SSH RDP user creation failed, trying local provisioning: {ssh_error}")
+                    self._create_rdp_user_local(username, password)
+            else:
+                self._create_rdp_user_local(username, password)
             
             vpn_client = VPNClient(
                 id=str(uuid.uuid4()),
@@ -70,8 +90,9 @@ class AccountService:
                 name=username,
                 status=VPNStatus.OFFLINE
             )
-            account.active_vpn_client_id = vpn_client.id
             self.db.add(vpn_client)
+            self.db.flush()
+            account.active_vpn_client_id = vpn_client.id
             
             # Log history
             self._log_vpn_history(account_id, vpn_client.id, "account_created", "127.0.0.1")
@@ -92,13 +113,42 @@ class AccountService:
             raise ValueError(f"Account not found: {account_id}")
         
         try:
-            # Delete VPN client via SSH
-            if self.ssh_client and account.active_vpn_client_id:
-                vpn_client = self.db.query(VPNClient).filter(
-                    VPNClient.id == account.active_vpn_client_id
-                ).first()
-                if vpn_client:
-                    self.ssh_client.delete_vpn_client(vpn_client.public_key)
+            vpn_clients = self.db.query(VPNClient).filter(VPNClient.account_id == account_id).all()
+
+            # Delete all related VPN peers before DB delete.
+            for vpn_client in vpn_clients:
+                if self.ssh_client:
+                    try:
+                        self.ssh_client.delete_vpn_client(vpn_client.public_key)
+                    except Exception as ssh_error:
+                        logger.warning(
+                            f"SSH VPN client deletion failed for {vpn_client.id}, trying local cleanup: {ssh_error}"
+                        )
+
+                if self._vpn_peer_exists_local(vpn_client.public_key):
+                    try:
+                        self._delete_vpn_client_local(vpn_client.public_key)
+                    except Exception as local_error:
+                        logger.warning(
+                            f"Local VPN client deletion failed for {vpn_client.id}, continuing DB delete: {local_error}"
+                        )
+
+            # Delete OS RDP user unless explicitly excluded.
+            excluded_users = set(
+                user.strip()
+                for user in os.environ.get('RDP_USERS_EXCLUDE', 'ali').split(',')
+                if user.strip()
+            )
+            if account.username not in excluded_users:
+                if self.ssh_client:
+                    try:
+                        self.ssh_client.delete_rdp_user(account.username)
+                    except Exception as ssh_error:
+                        logger.warning(
+                            f"SSH RDP user deletion failed for {account.username}, trying local cleanup: {ssh_error}"
+                        )
+                if self._rdp_user_exists_local(account.username):
+                    self._delete_rdp_user_local(account.username)
             
             # Delete from database (cascade will handle related records)
             self.db.delete(account)
@@ -189,6 +239,13 @@ class AccountService:
         
         if not vpn_client:
             raise ValueError("VPN client not configured")
+
+        server_public_key = os.environ.get("WIREGUARD_SERVER_PUBLIC_KEY", "").strip()
+        if not server_public_key:
+            server_public_key = self._run_local_command(["sudo", "wg", "show", "wg0", "public-key"])
+
+        if not server_public_key:
+            raise ValueError("WireGuard server public key is not configured")
         
         # Generate config
         config = f"""[Interface]
@@ -197,7 +254,7 @@ Address = {vpn_client.ip_address}/32
 DNS = 8.8.8.8, 8.8.4.4
 
 [Peer]
-PublicKey = <SERVER_PUBLIC_KEY>
+PublicKey = {server_public_key}
 AllowedIPs = 10.9.0.0/24
 Endpoint = 94.131.92.101:51820
 PersistentKeepalive = 25
@@ -258,3 +315,64 @@ PersistentKeepalive = 25
             "changedAt": history.changed_at.isoformat(),
             "changedBy": history.changed_by
         }
+
+    @staticmethod
+    def _run_local_command(command: list[str], input_text: str = None) -> str:
+        result = subprocess.run(
+            command,
+            input=input_text,
+            text=True,
+            capture_output=True,
+            timeout=30,
+            check=True
+        )
+        return result.stdout.strip()
+
+    def _create_vpn_client_local(self, ip_address: str) -> tuple[str, str]:
+        """Create WireGuard peer locally on the same host as API."""
+        private_key = self._run_local_command(["wg", "genkey"])
+        public_key = self._run_local_command(["wg", "pubkey"], input_text=f"{private_key}\n")
+        self._run_local_command(["sudo", "wg", "set", "wg0", "peer", public_key, "allowed-ips", f"{ip_address}/32"])
+        self._run_local_command(["sudo", "wg-quick", "save", "wg0"])
+        return public_key, private_key
+
+    def _create_rdp_user_local(self, username: str, password: str):
+        """Create or update Linux user for RDP access locally."""
+        user_exists = subprocess.run(
+            ["id", "-u", username],
+            capture_output=True,
+            text=True,
+            timeout=10
+        ).returncode == 0
+
+        if not user_exists:
+            self._run_local_command(["sudo", "useradd", "-m", "-s", "/bin/bash", username])
+
+        self._run_local_command(["sudo", "chpasswd"], input_text=f"{username}:{password}\n")
+
+    def _delete_vpn_client_local(self, public_key: str):
+        """Remove WireGuard peer locally by public key."""
+        self._run_local_command(["sudo", "wg", "set", "wg0", "peer", public_key, "remove"])
+        self._run_local_command(["sudo", "wg-quick", "save", "wg0"])
+
+    def _delete_rdp_user_local(self, username: str):
+        """Delete Linux user for RDP access locally if exists."""
+        if not self._rdp_user_exists_local(username):
+            return
+
+        subprocess.run(["sudo", "pkill", "-KILL", "-u", username], capture_output=True, text=True, timeout=10)
+        result = subprocess.run(["sudo", "userdel", "-r", username], capture_output=True, text=True, timeout=30)
+        if result.returncode != 0:
+            self._run_local_command(["sudo", "userdel", username])
+
+    def _rdp_user_exists_local(self, username: str) -> bool:
+        return subprocess.run(
+            ["id", "-u", username],
+            capture_output=True,
+            text=True,
+            timeout=10
+        ).returncode == 0
+
+    def _vpn_peer_exists_local(self, public_key: str) -> bool:
+        peers = self._run_local_command(["sudo", "wg", "show", "wg0", "peers"])
+        return public_key in peers.split()

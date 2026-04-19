@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { ActionButton } from '@/components/ui/ActionButton';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { useCreateAccount } from './hooks';
 
 type Props = {
@@ -13,10 +14,10 @@ export function CreateAccountModal({ onClose, onSuccess, onError }: Props) {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const createMutation = useCreateAccount();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitCreate = async () => {
     try {
       await createMutation.mutateAsync({
         username: username.trim(),
@@ -26,7 +27,14 @@ export function CreateAccountModal({ onClose, onSuccess, onError }: Props) {
       onSuccess();
     } catch (error) {
       onError(error instanceof Error ? error : new Error('Unknown error'));
+    } finally {
+      setIsConfirmOpen(false);
     }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsConfirmOpen(true);
   };
 
   return (
@@ -107,6 +115,17 @@ export function CreateAccountModal({ onClose, onSuccess, onError }: Props) {
           </div>
         )}
       </div>
+
+      {isConfirmOpen && (
+        <ConfirmModal
+          title="Подтвердите создание"
+          description="Будут созданы аккаунт, VPN-клиент и пользователь RDP. Продолжить?"
+          confirmText="Создать"
+          onConfirm={() => void submitCreate()}
+          onCancel={() => setIsConfirmOpen(false)}
+          isPending={createMutation.isPending}
+        />
+      )}
     </div>
   );
 }

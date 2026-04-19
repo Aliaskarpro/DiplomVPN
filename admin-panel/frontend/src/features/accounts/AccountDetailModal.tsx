@@ -20,9 +20,8 @@ export function AccountDetailModal({ accountId, onClose, onPasswordReset }: Prop
   const history = historyQuery.data;
 
   const handleResetPassword = async () => {
-    if (!confirm('Вы уверены? Новый пароль будет отправлен пользователю.')) return;
     try {
-      await resetPasswordMutation.mutateAsync(accountId);
+      await resetPasswordMutation.mutateAsync({ id: accountId });
       onPasswordReset();
     } catch (error) {
       console.error('Error resetting password:', error);

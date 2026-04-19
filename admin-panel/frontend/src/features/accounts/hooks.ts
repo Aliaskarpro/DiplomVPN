@@ -63,7 +63,7 @@ export function useDeleteAccount() {
 
 export function useResetPassword() {
   return useMutation({
-    mutationFn: (id: string) => resetPassword(id)
+    mutationFn: ({ id, password }: { id: string; password?: string }) => resetPassword(id, { password })
   });
 }
 

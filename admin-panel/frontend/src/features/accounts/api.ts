@@ -49,6 +49,10 @@ export type CreateAccountPayload = {
   password?: string;
 };
 
+export type ResetPasswordPayload = {
+  password?: string;
+};
+
 export async function getAccounts(filters?: {
   search?: string;
   status?: 'all' | 'active' | 'inactive';
@@ -78,8 +82,8 @@ export async function deleteAccount(id: string): Promise<{ success: boolean; mes
   return apiDelete(`/accounts/${id}`);
 }
 
-export async function resetPassword(id: string): Promise<{ password: string }> {
-  return apiPost(`/accounts/${id}/password/reset`, {});
+export async function resetPassword(id: string, payload?: ResetPasswordPayload): Promise<{ password: string }> {
+  return apiPost(`/accounts/${id}/password/reset`, payload ?? {});
 }
 
 export async function downloadVpnConfig(id: string): Promise<string> {

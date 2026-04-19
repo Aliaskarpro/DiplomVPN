@@ -2,6 +2,7 @@ import paramiko
 import os
 from typing import Tuple
 import logging
+import shlex
 
 logger = logging.getLogger(__name__)
 
@@ -43,8 +44,11 @@ class SSHClient:
         
         try:
             stdin, stdout, stderr = self.client.exec_command(command, timeout=30)
+            exit_status = stdout.channel.recv_exit_status()
             out = stdout.read().decode('utf-8').strip()
             err = stderr.read().decode('utf-8').strip()
+            if exit_status != 0:
+                raise RuntimeError(f"Remote command failed ({exit_status}): {command}; stderr={err}; stdout={out}")
             return out, err
         except Exception as e:
             logger.error(f"Command execution failed: {e}")
@@ -91,6 +95,38 @@ class SSHClient:
             logger.info(f"VPN client deleted: {public_key[:20]}...")
         except Exception as e:
             logger.error(f"Failed to delete VPN client: {e}")
+            raise
+
+    def create_rdp_user(self, username: str, password: str):
+        """Create or update RDP/Linux user on remote host."""
+        try:
+            safe_username = shlex.quote(username)
+
+            exists_out, _ = self.execute(f"id -u {safe_username} >/dev/null 2>&1 && echo exists || echo missing")
+            if exists_out.strip() != "exists":
+                self.execute(f"sudo useradd -m -s /bin/bash {safe_username}")
+
+            passwd_payload = f"{username}:{password}".replace("'", "'\"'\"'")
+            self.execute(f"echo '{passwd_payload}' | sudo chpasswd")
+            logger.info(f"RDP user created/updated: {username}")
+        except Exception as e:
+            logger.error(f"Failed to create RDP user: {e}")
+            raise
+
+    def delete_rdp_user(self, username: str):
+        """Delete RDP/Linux user on remote host (if exists)."""
+        try:
+            safe_username = shlex.quote(username)
+            exists_out, _ = self.execute(f"id -u {safe_username} >/dev/null 2>&1 && echo exists || echo missing")
+            if exists_out.strip() != "exists":
+                return
+
+            # Stop user processes before deleting account.
+            self.execute(f"sudo pkill -KILL -u {safe_username} >/dev/null 2>&1 || true")
+            self.execute(f"sudo userdel -r {safe_username} >/dev/null 2>&1 || sudo userdel {safe_username}")
+            logger.info(f"RDP user deleted: {username}")
+        except Exception as e:
+            logger.error(f"Failed to delete RDP user: {e}")
             raise
     
     def reload_wireguard(self):

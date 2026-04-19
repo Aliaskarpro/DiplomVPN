@@ -9,9 +9,11 @@ from flask_cors import CORS
 import subprocess
 import json
 import os
+import time
 from datetime import datetime
 from functools import wraps
 import uuid
+import re
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from urllib.error import URLError, HTTPError
@@ -319,33 +321,40 @@ def control_rdp(action):
 def get_rdp_users():
     """Get RDP users"""
     try:
-        result = run_command('getent group | grep -E "sudo|wheel|rdp"')
-        
+        db = SessionLocal()
+        excluded_users = set(
+            user.strip()
+            for user in os.environ.get('RDP_USERS_EXCLUDE', 'ali').split(',')
+            if user.strip()
+        )
+
         users = []
-        # This is a simplified version - you may want to enhance this
-        user_result = run_command('cat /etc/passwd | grep "/home"')
-        
-        if user_result['success']:
-            lines = user_result['output'].strip().split('\n')
-            for line in lines:
-                parts = line.split(':')
-                if len(parts) >= 6:
-                    username = parts[0]
-                    
-                    # Check last login
-                    last_login_result = run_command(f'last -1 {username} | head -1')
-                    last_login = 'Never'
-                    if last_login_result['success'] and last_login_result['output']:
-                        last_login = last_login_result['output'].split()[3:6]
-                        last_login = ' '.join(last_login) if last_login else 'Never'
-                    
-                    users.append({
-                        'username': username,
-                        'group': 'Users',
-                        'lastLogin': last_login,
-                        'status': 'active'
-                    })
-        
+
+        accounts = db.query(Account).all()
+        for account in accounts:
+            username = account.username
+            if username in excluded_users:
+                continue
+
+            # Keep only users that currently exist on OS to avoid stale display.
+            exists_result = run_command(f'getent passwd {username} >/dev/null && echo exists')
+            if not exists_result['success'] or 'exists' not in exists_result['output']:
+                continue
+
+            last_login_result = run_command(f'last -1 {username} | head -1')
+            last_login = 'Never'
+            if last_login_result['success'] and last_login_result['output']:
+                last_login_parts = last_login_result['output'].split()[3:6]
+                last_login = ' '.join(last_login_parts) if last_login_parts else 'Never'
+
+            users.append({
+                'username': username,
+                'group': 'Users',
+                'lastLogin': last_login,
+                'status': account.status.value
+            })
+
+        db.close()
         return jsonify(users)
     except Exception as e:
         return jsonify({'error': str(e)}), 500
@@ -572,6 +581,7 @@ def create_account():
             ssh_client.connect()
         except Exception as e:
             app.logger.warning(f"SSH connection failed: {e}, using mock mode")
+            ssh_client = None
         
         service = AccountService(db, ssh_client)
         account = service.create_account(username, email, password)
@@ -610,6 +620,7 @@ def delete_account(account_id):
             ssh_client.connect()
         except Exception as e:
             app.logger.warning(f"SSH connection failed: {e}")
+            ssh_client = None
         
         service = AccountService(db, ssh_client)
         service.delete_account(account_id)
@@ -626,9 +637,12 @@ def delete_account(account_id):
 def reset_password(account_id):
     """Reset account password."""
     try:
+        data = request.json or {}
+        manual_password = data.get('password')
+
         db = SessionLocal()
         service = AccountService(db)
-        new_password = service.reset_password(account_id)
+        new_password = service.reset_password(account_id, manual_password)
         db.close()
         
         return jsonify({'password': new_password})
@@ -654,10 +668,14 @@ def download_vpn_config(account_id):
     try:
         db = SessionLocal()
         service = AccountService(db)
+        account = service.get_account_detail(account_id)
         config = service.download_vpn_config(account_id)
         db.close()
+
+        safe_username = re.sub(r'[^a-zA-Z0-9_-]', '', account.username)[:20] or account_id[:8]
+        filename = f'wg-{safe_username}-{time.time_ns() // 1_000_000}.conf'
         
-        return config, 200, {'Content-Type': 'text/plain', 'Content-Disposition': f'attachment; filename=vpn-{account_id}.conf'}
+        return config, 200, {'Content-Type': 'text/plain', 'Content-Disposition': f'attachment; filename={filename}'}
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 

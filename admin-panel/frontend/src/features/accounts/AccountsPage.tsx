@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Download, Eye, Trash2, Plus, Search } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { ActionButton } from '@/components/ui/ActionButton';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { SectionCard } from '@/components/ui/SectionCard';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { useAccounts, useDeleteAccount, useDownloadVpnConfig } from './hooks';
 import { CreateAccountModal } from './CreateAccountModal';
-import { AccountDetailModal } from './AccountDetailModal';
 import type { Account } from './api';
 
 type Toast = {
@@ -19,7 +20,8 @@ export function AccountsPage() {
   const [vpnStatusFilter, setVpnStatusFilter] = useState<'all' | 'online' | 'offline'>('all');
   const [toast, setToast] = useState<Toast>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
+  const [pendingDeleteAccount, setPendingDeleteAccount] = useState<Account | null>(null);
+  const navigate = useNavigate();
 
   const accountsQuery = useAccounts({
     search: searchTerm,
@@ -35,11 +37,10 @@ export function AccountsPage() {
   }, [accountsQuery.data]);
 
   const handleDelete = async (accountId: string) => {
-    if (!confirm('Вы уверены? Это действие нельзя отменить.')) return;
-
     try {
       await deleteMutation.mutateAsync(accountId);
       setToast({ type: 'success', message: 'Аккаунт удален успешно' });
+      setPendingDeleteAccount(null);
     } catch (error) {
       setToast({
         type: 'error',
@@ -48,12 +49,13 @@ export function AccountsPage() {
     }
   };
 
-  const handleDownload = async (accountId: string) => {
+  const handleDownload = async (accountId: string, username: string) => {
     try {
       const configContent = await downloadMutation.mutateAsync(accountId);
       const element = document.createElement('a');
       element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(configContent));
-      element.setAttribute('download', `vpn-client-${accountId}.conf`);
+      const safeName = username.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) || accountId.slice(0, 8);
+      element.setAttribute('download', `wg-${safeName}-${Date.now()}.conf`);
       element.style.display = 'none';
       document.body.appendChild(element);
       element.click();
@@ -181,21 +183,21 @@ export function AccountsPage() {
                   <td className="py-2 text-right">
                     <div className="flex justify-end gap-2">
                       <button
-                        onClick={() => setSelectedAccountId(account.id)}
+                        onClick={() => navigate(`/accounts/${account.id}`)}
                         className="inline-flex items-center justify-center rounded-md p-2 text-accent transition hover:bg-accent/10"
                         title="Просмотреть"
                       >
                         <Eye className="h-4 w-4" />
                       </button>
                       <button
-                        onClick={() => void handleDownload(account.id)}
+                        onClick={() => void handleDownload(account.id, account.username)}
                         className="inline-flex items-center justify-center rounded-md p-2 text-blue-600 transition hover:bg-blue-50"
                         title="Скачать конфиг"
                       >
                         <Download className="h-4 w-4" />
                       </button>
                       <button
-                        onClick={() => void handleDelete(account.id)}
+                        onClick={() => setPendingDeleteAccount(account)}
                         disabled={deleteMutation.isPending}
                         className="inline-flex items-center justify-center rounded-md p-2 text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
                         title="Удалить"
@@ -228,14 +230,15 @@ export function AccountsPage() {
         />
       )}
 
-      {selectedAccountId && (
-        <AccountDetailModal
-          accountId={selectedAccountId}
-          onClose={() => setSelectedAccountId(null)}
-          onPasswordReset={() => {
-            setToast({ type: 'success', message: 'Пароль сброшен' });
-            void accountsQuery.refetch();
-          }}
+      {pendingDeleteAccount && (
+        <ConfirmModal
+          title="Удалить аккаунт"
+          description={`Аккаунт ${pendingDeleteAccount.username} будет удален без возможности восстановления.`}
+          confirmText="Удалить"
+          danger
+          isPending={deleteMutation.isPending}
+          onConfirm={() => void handleDelete(pendingDeleteAccount.id)}
+          onCancel={() => setPendingDeleteAccount(null)}
         />
       )}
     </section>
