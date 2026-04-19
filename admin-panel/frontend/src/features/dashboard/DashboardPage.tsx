@@ -1,5 +1,6 @@
 import { Activity, Ban, Network, Users } from 'lucide-react';
 import { useDashboardStats } from '@/features/dashboard/useDashboardStats';
+import { GrafanaMetricPreview } from '@/features/dashboard/GrafanaMetricPreview';
 
 type StatCardProps = {
   title: string;
@@ -39,8 +40,8 @@ export function DashboardPage() {
     <section>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-3xl font-bold">Dashboard</h2>
-          <p className="mt-2 text-gray-600">Живые метрики из текущего Flask API с автообновлением каждые 15 секунд.</p>
+          <h2 className="font-display text-3xl font-bold">Дашборд</h2>
+          <p className="mt-2 text-gray-600">Мониторинг системы VPN и RDP в реальном времени.</p>
         </div>
         <p className="text-sm text-gray-500">
           Обновлено: {formatUpdatedAt(data?.timestamp)} {isFetching ? '• синхронизация...' : ''}
@@ -57,22 +58,54 @@ export function DashboardPage() {
         <StatCard title="VPN подключения" value={isLoading ? '...' : String(data?.vpnConnections ?? 0)} icon={Network} />
         <StatCard title="RDP сессии" value={isLoading ? '...' : String(data?.rdpSessions ?? 0)} icon={Activity} />
         <StatCard title="Заблокированные атаки" value={isLoading ? '...' : String(data?.blockedAttacks ?? 0)} icon={Ban} tone="warning" />
-        <StatCard title="Пользователи" value={isLoading ? '...' : String(data?.totalUsers ?? 0)} icon={Users} />
+        <StatCard title="Аккаунты" value={isLoading ? '...' : String(data?.totalUsers ?? 0)} icon={Users} />
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
         <article className="rounded-2xl border border-border bg-white p-4 shadow-sm">
-          <p className="text-sm text-gray-500">CPU usage</p>
+          <p className="text-sm text-gray-500">Использование CPU</p>
           <p className="mt-2 text-2xl font-bold">{data?.cpuUsage ?? 0}%</p>
         </article>
         <article className="rounded-2xl border border-border bg-white p-4 shadow-sm">
-          <p className="text-sm text-gray-500">Memory usage</p>
+          <p className="text-sm text-gray-500">Использование памяти</p>
           <p className="mt-2 text-2xl font-bold">{data?.memoryUsage ?? 0}%</p>
         </article>
         <article className="rounded-2xl border border-border bg-white p-4 shadow-sm">
-          <p className="text-sm text-gray-500">System load</p>
+          <p className="text-sm text-gray-500">Нагрузка на систему</p>
           <p className="mt-2 text-2xl font-bold">{data?.systemLoad ?? 0}</p>
         </article>
+      </div>
+
+      <div className="mt-8">
+        <h3 className="mb-4 font-display text-2xl font-bold">Мониторинг из Grafana</h3>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <GrafanaMetricPreview
+            title="Использование CPU"
+            dashboardUid="b0c1cffd-f5b5-4c96-936e-38d99e3ad266"
+            panelId={1}
+            dashboardSlug="system-monitoring-real-time"
+            grafanaUrl="http://94.131.92.101:3000"
+            href="/grafana/d-solo/b0c1cffd-f5b5-4c96-936e-38d99e3ad266/system-monitoring-real-time?orgId=1&panelId=1&refresh=10s"
+          />
+
+          <GrafanaMetricPreview
+            title="Использование памяти"
+            dashboardUid="b0c1cffd-f5b5-4c96-936e-38d99e3ad266"
+            panelId={2}
+            dashboardSlug="system-monitoring-real-time"
+            grafanaUrl="http://94.131.92.101:3000"
+            href="/grafana/d-solo/b0c1cffd-f5b5-4c96-936e-38d99e3ad266/system-monitoring-real-time?orgId=1&panelId=2&refresh=10s"
+          />
+
+          <GrafanaMetricPreview
+            title="Трафик сети"
+            dashboardUid="b0c1cffd-f5b5-4c96-936e-38d99e3ad266"
+            panelId={8}
+            dashboardSlug="system-monitoring-real-time"
+            grafanaUrl="http://94.131.92.101:3000"
+            href="/grafana/d-solo/b0c1cffd-f5b5-4c96-936e-38d99e3ad266/system-monitoring-real-time?orgId=1&panelId=8&refresh=10s"
+          />
+        </div>
       </div>
     </section>
   );

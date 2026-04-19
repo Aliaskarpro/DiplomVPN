@@ -4,12 +4,23 @@ VPN & RDP Admin Panel API Server
 Provides REST API for managing VPN and RDP services
 """
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, Response
 from flask_cors import CORS
 import subprocess
 import json
 import os
 from datetime import datetime
+from functools import wraps
+import uuid
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+from urllib.error import URLError, HTTPError
+
+# Database and service imports
+from database import get_db, init_db, SessionLocal
+from models import Account, VPNClient, VPNHistory
+from services.account_service import AccountService
+from ssh_client import SSHClient
 
 app = Flask(__name__)
 CORS(app)  # Enable CORS for frontend
@@ -17,6 +28,14 @@ CORS(app)  # Enable CORS for frontend
 # Configuration
 WIREGUARD_CONFIG = '/etc/wireguard/wg0.conf'
 WIREGUARD_CLIENTS_DIR = '/etc/wireguard/clients'
+SSH_HOST = os.environ.get('SSH_HOST', '94.131.92.101')
+SSH_USER = os.environ.get('SSH_USER', 'ali')
+SSH_KEY = os.environ.get('SSH_KEY', '/root/keys/ssh-key-1775144646793')
+GRAFANA_URL = os.environ.get('GRAFANA_URL', 'http://127.0.0.1:3000').rstrip('/')
+GRAFANA_API_KEY = os.environ.get('GRAFANA_API_KEY', '')
+
+# Initialize database
+init_db()
 
 # Helper functions
 def run_command(command):
@@ -68,11 +87,26 @@ def get_dashboard_data():
         users_result = run_command('cat /etc/passwd | grep -c "/home"')
         total_users = int(users_result['output'].strip()) if users_result['success'] else 0
 
+        # System load
+        load_result = run_command('uptime | awk -F\'load average:\' \'{print $2}\' | awk \'{print $1}\' | tr -d \,')
+        system_load = float(load_result['output'].strip()) if load_result['success'] and load_result['output'].strip() else 0.0
+
+        # Memory usage
+        mem_result = run_command('free | grep Mem | awk \'{print ($3/$2) * 100.0}\'')
+        memory_usage = float(mem_result['output'].strip()) if mem_result['success'] and mem_result['output'].strip() else 0.0
+
+        # CPU usage
+        cpu_result = run_command('top -bn1 | grep "Cpu(s)" | awk \'{print $2}\' | tr -d \'%us,\'')
+        cpu_usage = float(cpu_result['output'].strip()) if cpu_result['success'] and cpu_result['output'].strip() else 0.0
+
         return jsonify({
             'vpnConnections': vpn_connections,
             'rdpSessions': rdp_sessions,
             'blockedAttacks': blocked_attacks,
             'totalUsers': total_users,
+            'systemLoad': round(system_load, 2),
+            'memoryUsage': round(memory_usage, 1),
+            'cpuUsage': round(cpu_usage, 1),
             'timestamp': datetime.now().isoformat()
         })
     except Exception as e:
@@ -134,6 +168,7 @@ def get_vpn_clients():
                 clients.append({
                     'name': f'client-{public_key[:8]}',
                     'publicKey': f'{public_key[:16]}...{public_key[-8:]}',
+                    'publicKeyFull': public_key,
                     'ip': allowed_ips.split('/')[0],
                     'endpoint': endpoint,
                     'lastHandshake': handshake_text,
@@ -446,6 +481,186 @@ def unban_ip(ip):
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+# Accounts endpoints
+@app.route('/api/accounts', methods=['GET'])
+def get_accounts():
+    """Get list of accounts with optional filtering."""
+    try:
+        db = SessionLocal()
+        search = request.args.get('search', '')
+        status = request.args.get('status', 'all')
+        vpn_status = request.args.get('vpnStatus', 'all')
+        
+        service = AccountService(db)
+        accounts = service.get_accounts(
+            search=search if search else None,
+            status=status,
+            vpn_status=vpn_status
+        )
+        
+        result = []
+        for account in accounts:
+            vpn_client = None
+            if account.active_vpn_client_id:
+                vpn_client = db.query(VPNClient).filter(
+                    VPNClient.id == account.active_vpn_client_id
+                ).first()
+            
+            result.append({
+                'id': account.id,
+                'username': account.username,
+                'email': account.email,
+                'status': account.status.value,
+                'vpnStatus': vpn_client.status.value if vpn_client else 'offline',
+                'vpnIp': vpn_client.ip_address if vpn_client else None,
+                'createdAt': account.created_at.isoformat()
+            })
+        
+        db.close()
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/accounts/<account_id>', methods=['GET'])
+def get_account(account_id):
+    """Get account details."""
+    try:
+        db = SessionLocal()
+        service = AccountService(db)
+        account = service.get_account_detail(account_id)
+        
+        vpn_client = None
+        if account.active_vpn_client_id:
+            vpn_client = db.query(VPNClient).filter(
+                VPNClient.id == account.active_vpn_client_id
+            ).first()
+        
+        result = {
+            'id': account.id,
+            'username': account.username,
+            'email': account.email,
+            'status': account.status.value,
+            'vpnStatus': vpn_client.status.value if vpn_client else 'offline',
+            'vpnIp': vpn_client.ip_address if vpn_client else None,
+            'createdAt': account.created_at.isoformat(),
+            'passwordHash': '***'
+        }
+        
+        db.close()
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/accounts', methods=['POST'])
+def create_account():
+    """Create new account."""
+    try:
+        data = request.json
+        username = data.get('username')
+        email = data.get('email')
+        password = data.get('password')
+        
+        if not username or not email:
+            return jsonify({'error': 'Username and email required'}), 400
+        
+        db = SessionLocal()
+        
+        # Initialize SSH client if needed
+        ssh_client = None
+        try:
+            ssh_client = SSHClient(SSH_HOST, SSH_USER, SSH_KEY)
+            ssh_client.connect()
+        except Exception as e:
+            app.logger.warning(f"SSH connection failed: {e}, using mock mode")
+        
+        service = AccountService(db, ssh_client)
+        account = service.create_account(username, email, password)
+        
+        if ssh_client:
+            ssh_client.disconnect()
+        
+        vpn_client = db.query(VPNClient).filter(
+            VPNClient.id == account.active_vpn_client_id
+        ).first()
+        
+        result = {
+            'id': account.id,
+            'username': account.username,
+            'email': account.email,
+            'status': account.status.value,
+            'vpnStatus': vpn_client.status.value if vpn_client else 'offline',
+            'vpnIp': vpn_client.ip_address if vpn_client else None,
+            'createdAt': account.created_at.isoformat()
+        }
+        
+        db.close()
+        return jsonify(result), 201
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/accounts/<account_id>', methods=['DELETE'])
+def delete_account(account_id):
+    """Delete account."""
+    try:
+        db = SessionLocal()
+        
+        ssh_client = None
+        try:
+            ssh_client = SSHClient(SSH_HOST, SSH_USER, SSH_KEY)
+            ssh_client.connect()
+        except Exception as e:
+            app.logger.warning(f"SSH connection failed: {e}")
+        
+        service = AccountService(db, ssh_client)
+        service.delete_account(account_id)
+        
+        if ssh_client:
+            ssh_client.disconnect()
+        
+        db.close()
+        return jsonify({'success': True, 'message': 'Account deleted'})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/accounts/<account_id>/password/reset', methods=['POST'])
+def reset_password(account_id):
+    """Reset account password."""
+    try:
+        db = SessionLocal()
+        service = AccountService(db)
+        new_password = service.reset_password(account_id)
+        db.close()
+        
+        return jsonify({'password': new_password})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/accounts/<account_id>/history', methods=['GET'])
+def get_account_history(account_id):
+    """Get account history (VPN, RDP, password)."""
+    try:
+        db = SessionLocal()
+        service = AccountService(db)
+        history = service.get_account_history(account_id)
+        db.close()
+        
+        return jsonify(history)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/accounts/<account_id>/vpn-config', methods=['GET'])
+def download_vpn_config(account_id):
+    """Download VPN configuration file."""
+    try:
+        db = SessionLocal()
+        service = AccountService(db)
+        config = service.download_vpn_config(account_id)
+        db.close()
+        
+        return config, 200, {'Content-Type': 'text/plain', 'Content-Disposition': f'attachment; filename=vpn-{account_id}.conf'}
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
 # Utility functions
 def format_bytes(bytes_value):
     """Format bytes to human readable format"""
@@ -455,7 +670,66 @@ def format_bytes(bytes_value):
         bytes_value /= 1024.0
     return f"{bytes_value:.2f} PB"
 
+@app.route('/api/grafana/panel-preview', methods=['GET'])
+def get_grafana_panel_preview():
+    """Proxy Grafana panel render as PNG without exposing API key to frontend."""
+    dashboard_uid = request.args.get('uid')
+    panel_id = request.args.get('panelId')
+    dashboard_slug = request.args.get('dashboard', 'preview')
+
+    if not dashboard_uid or not panel_id:
+        return jsonify({'error': 'uid and panelId are required'}), 400
+
+    params = {
+        'orgId': request.args.get('orgId', '1'),
+        'panelId': panel_id,
+        'from': request.args.get('from', 'now-30m'),
+        'to': request.args.get('to', 'now'),
+        'width': request.args.get('width', '900'),
+        'height': request.args.get('height', '420'),
+        'tz': request.args.get('tz', 'UTC')
+    }
+
+    render_url = f"{GRAFANA_URL}/render/d-solo/{dashboard_uid}/{dashboard_slug}?{urlencode(params)}"
+    headers = {}
+    if GRAFANA_API_KEY:
+        headers['Authorization'] = f'Bearer {GRAFANA_API_KEY}'
+
+    try:
+        req = Request(render_url, headers=headers, method='GET')
+        with urlopen(req, timeout=20) as grafana_response:
+            content = grafana_response.read()
+            content_type = grafana_response.headers.get('Content-Type', 'image/png')
+            status_code = getattr(grafana_response, 'status', 200)
+
+            return Response(
+                content,
+                status=status_code,
+                content_type=content_type,
+                headers={
+                    'Cache-Control': 'public, max-age=20'
+                }
+            )
+    except HTTPError as e:
+        app.logger.warning(f"Grafana render HTTP error: {e.code}")
+        return jsonify({'error': f'Grafana render failed with status {e.code}'}), 502
+    except URLError as e:
+        app.logger.warning(f"Grafana render URL error: {e.reason}")
+        return jsonify({'error': 'Unable to reach Grafana render service'}), 502
+    except Exception as e:
+        app.logger.warning(f"Grafana render unexpected error: {e}")
+        return jsonify({'error': 'Grafana preview unavailable'}), 502
+
 # Health check
+@app.route('/', methods=['GET'])
+def api_root():
+    """API root endpoint for direct port checks."""
+    return jsonify({
+        'service': 'DiplomVPN Admin API',
+        'status': 'ok',
+        'health': '/api/health'
+    })
+
 @app.route('/api/health', methods=['GET'])
 def health_check():
     """API health check"""

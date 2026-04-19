@@ -3,12 +3,12 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { cn } from '@/lib/cn';
 
 const navItems = [
-  { to: '/dashboard', label: 'Dashboard', icon: Shield },
+  { to: '/dashboard', label: 'Дашборд', icon: Shield },
   { to: '/vpn', label: 'VPN', icon: Network },
   { to: '/rdp', label: 'RDP', icon: Monitor },
-  { to: '/security', label: 'Security', icon: Lock },
-  { to: '/users', label: 'Users', icon: Users },
-  { to: '/settings', label: 'Settings', icon: Settings }
+  { to: '/security', label: 'Безопасность', icon: Lock },
+  { to: '/accounts', label: 'Аккаунты', icon: Users },
+  { to: '/settings', label: 'Параметры', icon: Settings }
 ];
 
 export function AppShell() {
@@ -17,8 +17,8 @@ export function AppShell() {
       <div className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(circle_at_10%_10%,rgba(0,109,119,0.15),transparent_45%),radial-gradient(circle_at_90%_0%,rgba(226,149,120,0.18),transparent_30%)]" />
       <div className="mx-auto grid min-h-screen max-w-[1400px] grid-cols-1 gap-4 p-4 md:grid-cols-[260px_1fr] md:p-8">
         <aside className="rounded-3xl border border-border/80 bg-card/90 p-5 shadow-panel backdrop-blur">
-          <h1 className="font-display text-2xl font-bold tracking-tight text-accent">DiplomVPN</h1>
-          <p className="mt-1 text-sm text-gray-500">Admin Console v2</p>
+          <h1 className="font-display text-2xl font-bold tracking-tight text-accent">Admin Console</h1>
+          <p className="mt-1 text-sm text-gray-500">VPN & RDP Management</p>
           <nav className="mt-8 space-y-2">
             {navItems.map((item) => {
               const Icon = item.icon;

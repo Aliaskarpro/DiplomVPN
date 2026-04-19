@@ -397,7 +397,7 @@ def get_vpn_clients():
                 clients.append({
                     'name': f'client-{public_key[:8]}',
                     'publicKey': f'{public_key[:16]}...{public_key[-8:]}',
-                    'fullPublicKey': public_key,
+                    'publicKeyFull': public_key,
                     'ip': allowed_ips.split('/')[0],
                     'endpoint': endpoint,
                     'lastHandshake': handshake_text,

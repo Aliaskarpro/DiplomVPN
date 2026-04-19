@@ -8,6 +8,7 @@ export type ServiceStatus = {
 export type VPNClient = {
   name: string;
   publicKey: string;
+  publicKeyFull?: string;
   ip: string;
   endpoint: string;
   lastHandshake: string;

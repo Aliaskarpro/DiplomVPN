@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Search } from 'lucide-react';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { SectionCard } from '@/components/ui/SectionCard';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import {
-  addVpnClient,
   controlVpn,
-  deleteVpnClient,
   getVpnClients,
   getVpnStatus,
   type VPNClient
@@ -19,9 +18,8 @@ type Notice = {
 
 export function VPNPage() {
   const queryClient = useQueryClient();
-  const [clientName, setClientName] = useState('');
-  const [clientIp, setClientIp] = useState('10.9.0.50');
-  const [deleteKey, setDeleteKey] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'online' | 'offline'>('all');
   const [notice, setNotice] = useState<Notice>(null);
 
   const statusQuery = useQuery({ queryKey: ['vpn', 'status'], queryFn: getVpnStatus, refetchInterval: 15_000 });
@@ -38,29 +36,23 @@ export function VPNPage() {
     }
   });
 
-  const addMutation = useMutation({
-    mutationFn: addVpnClient,
-    onSuccess: (result) => {
-      setNotice({ type: result.success ? 'success' : 'error', message: result.message });
-      setClientName('');
-      void queryClient.invalidateQueries({ queryKey: ['vpn', 'clients'] });
-    },
-    onError: (error) => {
-      setNotice({ type: 'error', message: error instanceof Error ? error.message : 'Add VPN client failed' });
+  const filteredClients = useMemo(() => {
+    let filtered = clientsQuery.data ?? [];
+    
+    if (searchTerm) {
+      const term = searchTerm.toLowerCase();
+      filtered = filtered.filter(client => 
+        client.name.toLowerCase().includes(term) || 
+        client.ip.toLowerCase().includes(term)
+      );
     }
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: deleteVpnClient,
-    onSuccess: (result) => {
-      setNotice({ type: result.success ? 'success' : 'error', message: result.message });
-      setDeleteKey('');
-      void queryClient.invalidateQueries({ queryKey: ['vpn', 'clients'] });
-    },
-    onError: (error) => {
-      setNotice({ type: 'error', message: error instanceof Error ? error.message : 'Delete VPN client failed' });
+    
+    if (statusFilter !== 'all') {
+      filtered = filtered.filter(client => client.status === statusFilter);
     }
-  });
+    
+    return filtered;
+  }, [clientsQuery.data, searchTerm, statusFilter]);
 
   const onlineClients = useMemo(
     () => (clientsQuery.data ?? []).filter((client) => client.status === 'online').length,
@@ -80,7 +72,7 @@ export function VPNPage() {
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <SectionCard
           title="Состояние VPN"
           subtitle="Статус обновляется автоматически"
@@ -99,55 +91,41 @@ export function VPNPage() {
           </div>
         </SectionCard>
 
-        <SectionCard title="Добавить клиента" subtitle="Создает ключи и добавляет peer на сервере">
-          <form
-            className="space-y-3"
-            onSubmit={(event) => {
-              event.preventDefault();
-              addMutation.mutate({ name: clientName.trim(), ip: clientIp.trim() });
-            }}
-          >
-            <input
-              className="w-full rounded-lg border border-border px-3 py-2 text-sm"
-              placeholder="Имя клиента"
-              value={clientName}
-              onChange={(event) => setClientName(event.target.value)}
-              required
-            />
-            <input
-              className="w-full rounded-lg border border-border px-3 py-2 text-sm"
-              placeholder="IP (например 10.9.0.50)"
-              value={clientIp}
-              onChange={(event) => setClientIp(event.target.value)}
-              required
-            />
-            <ActionButton type="submit" disabled={addMutation.isPending}>Создать клиента</ActionButton>
-          </form>
-        </SectionCard>
-
-        <SectionCard title="Удалить клиента" subtitle="Backend требует полный public key">
-          <form
-            className="space-y-3"
-            onSubmit={(event) => {
-              event.preventDefault();
-              deleteMutation.mutate(deleteKey.trim());
-            }}
-          >
-            <input
-              className="w-full rounded-lg border border-border px-3 py-2 text-sm"
-              placeholder="Полный public key"
-              value={deleteKey}
-              onChange={(event) => setDeleteKey(event.target.value)}
-              required
-            />
-            <ActionButton variant="danger" type="submit" disabled={deleteMutation.isPending}>Удалить по ключу</ActionButton>
-          </form>
+        <SectionCard title="Фильтры клиентов" subtitle="Поиск и фильтрация по статусу">
+          <div className="space-y-3">
+            <div>
+              <label className="text-sm font-medium text-gray-700">Поиск по имени или IP</label>
+              <div className="relative mt-1">
+                <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Введите имя или IP..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-8 pr-3 py-2 rounded-lg border border-border text-sm"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="text-sm font-medium text-gray-700">Статус VPN</label>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as 'all' | 'online' | 'offline')}
+                className="w-full mt-1 px-3 py-2 rounded-lg border border-border text-sm"
+              >
+                <option value="all">Все клиенты</option>
+                <option value="online">Online</option>
+                <option value="offline">Offline</option>
+              </select>
+            </div>
+            <p className="text-xs text-gray-500">Найдено клиентов: <strong>{filteredClients.length}</strong></p>
+          </div>
         </SectionCard>
       </div>
 
       <SectionCard
         title="Клиенты VPN"
-        subtitle={`Всего: ${clientsQuery.data?.length ?? 0}, online: ${onlineClients}`}
+        subtitle={`Всего: ${clientsQuery.data?.length ?? 0}, отфильтровано: ${filteredClients.length}, online: ${onlineClients}`}
         action={<ActionButton variant="ghost" onClick={() => void queryClient.invalidateQueries({ queryKey: ['vpn', 'clients'] })}>Обновить</ActionButton>}
       >
         <div className="overflow-x-auto">
@@ -163,7 +141,7 @@ export function VPNPage() {
               </tr>
             </thead>
             <tbody>
-              {(clientsQuery.data ?? []).map((client: VPNClient) => (
+              {filteredClients.map((client: VPNClient) => (
                 <tr key={`${client.name}-${client.ip}`} className="border-t border-border/60">
                   <td className="py-2">
                     <div className="font-medium">{client.name}</div>
@@ -180,7 +158,7 @@ export function VPNPage() {
               ))}
             </tbody>
           </table>
-          {!clientsQuery.isLoading && (clientsQuery.data?.length ?? 0) === 0 ? <p className="pt-3 text-sm text-gray-500">Клиенты не найдены.</p> : null}
+          {!clientsQuery.isLoading && (filteredClients?.length ?? 0) === 0 ? <p className="pt-3 text-sm text-gray-500">Клиенты не найдены.</p> : null}
         </div>
       </SectionCard>
     </section>

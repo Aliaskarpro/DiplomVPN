@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Search } from 'lucide-react';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { SectionCard } from '@/components/ui/SectionCard';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -13,10 +14,30 @@ type Notice = {
 export function RDPPage() {
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<Notice>(null);
+  const [sessionsSearchTerm, setSessionsSearchTerm] = useState('');
+  const [usersSearchTerm, setUsersSearchTerm] = useState('');
 
   const statusQuery = useQuery({ queryKey: ['rdp', 'status'], queryFn: getRdpStatus, refetchInterval: 15_000 });
   const sessionsQuery = useQuery({ queryKey: ['rdp', 'sessions'], queryFn: getRdpSessions, refetchInterval: 15_000 });
   const usersQuery = useQuery({ queryKey: ['rdp', 'users'], queryFn: getRdpUsers, refetchInterval: 20_000 });
+
+  const filteredSessions = useMemo(() => {
+    if (!sessionsSearchTerm) return sessionsQuery.data ?? [];
+    const term = sessionsSearchTerm.toLowerCase();
+    return (sessionsQuery.data ?? []).filter(session =>
+      session.user.toLowerCase().includes(term) ||
+      session.ip.toLowerCase().includes(term)
+    );
+  }, [sessionsQuery.data, sessionsSearchTerm]);
+
+  const filteredUsers = useMemo(() => {
+    if (!usersSearchTerm) return usersQuery.data ?? [];
+    const term = usersSearchTerm.toLowerCase();
+    return (usersQuery.data ?? []).filter(user =>
+      user.username.toLowerCase().includes(term) ||
+      user.group.toLowerCase().includes(term)
+    );
+  }, [usersQuery.data, usersSearchTerm]);
 
   const controlMutation = useMutation({
     mutationFn: (action: 'start' | 'stop' | 'restart') => controlRdp(action),
@@ -63,9 +84,21 @@ export function RDPPage() {
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <SectionCard
           title="Активные RDP-сессии"
-          subtitle={`Сейчас: ${sessionsQuery.data?.length ?? 0}`}
+          subtitle={`Всего: ${sessionsQuery.data?.length ?? 0}, найдено: ${filteredSessions.length}`}
           action={<ActionButton variant="ghost" onClick={() => void queryClient.invalidateQueries({ queryKey: ['rdp', 'sessions'] })}>Обновить</ActionButton>}
         >
+          <div className="mb-4">
+            <div className="relative">
+              <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Поиск по пользователю или IP..."
+                value={sessionsSearchTerm}
+                onChange={(e) => setSessionsSearchTerm(e.target.value)}
+                className="w-full pl-8 pr-3 py-2 rounded-lg border border-border text-sm"
+              />
+            </div>
+          </div>
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
               <thead>
@@ -78,7 +111,7 @@ export function RDPPage() {
                 </tr>
               </thead>
               <tbody>
-                {(sessionsQuery.data ?? []).map((session: RDPSession, index) => (
+                {filteredSessions.map((session: RDPSession, index) => (
                   <tr key={`${session.user}-${session.terminal}-${index}`} className="border-t border-border/60">
                     <td className="py-2">{session.user}</td>
                     <td className="py-2">{session.terminal}</td>
@@ -89,15 +122,27 @@ export function RDPPage() {
                 ))}
               </tbody>
             </table>
-            {!sessionsQuery.isLoading && (sessionsQuery.data?.length ?? 0) === 0 ? <p className="pt-3 text-sm text-gray-500">Активных RDP-сессий нет.</p> : null}
+            {!sessionsQuery.isLoading && (filteredSessions?.length ?? 0) === 0 ? <p className="pt-3 text-sm text-gray-500">RDP-сессии не найдены.</p> : null}
           </div>
         </SectionCard>
 
         <SectionCard
           title="Пользователи RDP"
-          subtitle={`Всего: ${usersQuery.data?.length ?? 0}`}
+          subtitle={`Всего: ${usersQuery.data?.length ?? 0}, найдено: ${filteredUsers.length}`}
           action={<ActionButton variant="ghost" onClick={() => void queryClient.invalidateQueries({ queryKey: ['rdp', 'users'] })}>Обновить</ActionButton>}
         >
+          <div className="mb-4">
+            <div className="relative">
+              <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Поиск по пользователю или группе..."
+                value={usersSearchTerm}
+                onChange={(e) => setUsersSearchTerm(e.target.value)}
+                className="w-full pl-8 pr-3 py-2 rounded-lg border border-border text-sm"
+              />
+            </div>
+          </div>
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
               <thead>
@@ -109,7 +154,7 @@ export function RDPPage() {
                 </tr>
               </thead>
               <tbody>
-                {(usersQuery.data ?? []).map((user: RDPUser) => (
+                {filteredUsers.map((user: RDPUser) => (
                   <tr key={user.username} className="border-t border-border/60">
                     <td className="py-2">{user.username}</td>
                     <td className="py-2">{user.group}</td>
@@ -119,6 +164,7 @@ export function RDPPage() {
                 ))}
               </tbody>
             </table>
+            {!usersQuery.isLoading && (filteredUsers?.length ?? 0) === 0 ? <p className="pt-3 text-sm text-gray-500">Пользователи не найдены.</p> : null}
           </div>
         </SectionCard>
       </div>
