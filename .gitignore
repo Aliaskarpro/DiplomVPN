@@ -12,3 +12,29 @@ ssh-key-*
 
 # Игнорировать системные файлы
 desktop.ini
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+venv/
+.venv/
+
+# Node.js / Frontend
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Файлы окружения и секреты
+.env
+.env.*
+!.env.example
+
+# IDE / Editor
+.vscode/
+.idea/

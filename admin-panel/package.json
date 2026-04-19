@@ -5,6 +5,10 @@
   "main": "index.html",
   "scripts": {
     "dev": "python3 -m http.server 8080",
+    "frontend:dev": "cd frontend && npm run dev",
+    "frontend:build": "cd frontend && npm run build",
+    "frontend:preview": "cd frontend && npm run preview",
+    "frontend:install": "cd frontend && npm install",
     "api": "cd api && python3 server.py",
     "api-prod": "cd api && gunicorn -w 4 -b 0.0.0.0:5000 server:app",
     "install": "sudo bash install.sh",
