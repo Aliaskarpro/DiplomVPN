@@ -63,40 +63,84 @@
 
 ```
 .
-├── README.md                                   # Этот файл
+├── README.md                                   # Главный файл документации
+├── .gitignore                                  # Исключения Git
 │
 ├── 📖 docs/                                    # Документация
-│   ├── wireguard/                              # WireGuard документация
-│   │   ├── WIREGUARD_DEPLOYMENT_GUIDE.md      # Руководство по развертыванию
-│   │   ├── WIREGUARD_ADMIN_MANAGEMENT.md      # Руководство администратора
-│   │   ├── VPN_WINDOWS_CLIENT_SETUP_WIREGUARD.md  # Инструкция для Windows
-│   │   └── WIREGUARD_MIGRATION_SUMMARY.md     # Сводка миграции
-│   │   └── VPN_WINDOWS_CLIENT_SETUP.md        # Инструкция для Windows
+│   ├── reports/                                # Отчеты и аудиты
+│   │   ├── FINAL_AUDIT_REPORT.md              # Финальный аудит
+│   │   ├── FULL_COMPLETION_REPORT.md          # Полный отчет
+│   │   ├── PROJECT_COMPLETION_SUMMARY.md      # Сводка завершения
+│   │   ├── TEST_RESULTS.md                    # Результаты тестов
+│   │   └── SERVER_WORK_COMPLETED.md           # Работы на сервере
 │   │
-│   └── guides/                                 # Общие руководства
-│       ├── ARCHITECTURE.md                     # Архитектура системы
-│       ├── ROADMAP.md                          # План развития
-│       ├── TESTING_CHECKLIST.md               # Чеклист тестирования
-│       ├── PROJECT_AUDIT.md                    # Аудит проекта
-│       └── ДЛЯ_ДРУГА.md                        # Простое объяснение
+│   ├── setup/                                  # Руководства по установке
+│   │   ├── DEPLOYMENT_GUIDE.md                # Руководство развертывания
+│   │   ├── DEPLOYMENT_SUCCESS_REPORT.md       # Отчет о развертывании
+│   │   ├── PRESENTATION_GUIDE.md              # Руководство презентации
+│   │   └── QUICK_START.md                     # Быстрый старт
+│   │
+│   ├── status/                                 # Файлы статуса
+│   │   ├── ADMIN_PANEL_COMPLETE.md            # Админ-панель готова
+│   │   ├── GRAFANA_COMPLETE_SETUP.md          # Grafana настроена
+│   │   ├── INSTALLATION_SUCCESS.md            # Установка успешна
+│   │   ├── PRESENTATION_READY.md              # Презентация готова
+│   │   ├── WIREGUARD_READY.md                 # WireGuard готов
+│   │   └── ... (другие статусы)
+│   │
+│   ├── wireguard/                              # WireGuard документация
+│   │   ├── WIREGUARD_DEPLOYMENT_GUIDE.md      # Руководство развертывания
+│   │   ├── WIREGUARD_ADMIN_MANAGEMENT.md      # Управление сервером
+│   │   └── VPN_WINDOWS_CLIENT_SETUP_WIREGUARD.md  # Инструкция для Windows
+│   │
+│   ├── guides/                                 # Общие руководства
+│   │   ├── ARCHITECTURE.md                    # Архитектура системы
+│   │   ├── ROADMAP.md                         # План развития
+│   │   ├── TESTING_CHECKLIST.md               # Чеклист тестирования
+│   │   ├── QUICK_RDP_GUIDE.md                 # Быстрая инструкция RDP
+│   │   └── ДЛЯ_ДРУГА.md                       # Простое объяснение
+│   │
+│   ├── diploma/                                # Дипломная работа
+│   │   ├── TECHNICAL_DOCUMENTATION.md         # Техническая документация
+│   │   ├── USER_GUIDE.md                      # Руководство пользователя
+│   │   ├── ADMIN_GUIDE.md                     # Руководство администратора
+│   │   └── SECURITY_REPORT.md                 # Отчет по безопасности
+│   │
+│   ├── PLAN.md                                 # План проекта
+│   ├── SERVER_TASKS.md                         # Задачи сервера
+│   ├── STRUCTURE.md                            # Структура проекта
+│   └── CLEANUP_REPORT.md                       # Отчет об очистке
+│
+├── 🎨 admin-panel/                             # Административная панель
+│   ├── index.html                              # Главная страница
+│   ├── scripts/admin.js                        # JavaScript логика
+│   ├── styles/admin.css                        # Стили
+│   ├── api/server.py                           # API сервер
+│   └── README.md                               # Документация панели
+│
+├── 🎬 presentation/                            # Веб-презентация
+│   └── web-presentation/                       # Reveal.js презентация
+│       ├── index.html                          # Слайды
+│       └── styles/custom.css                   # Кастомные стили
 │
 ├── ⚙️ config-server/                           # Конфигурации сервера
 │   ├── 01-system-info.conf                    # Информация о системе
 │   ├── 02-wireguard-server.conf               # Конфигурация WireGuard
 │   ├── 03-iptables-firewall-wireguard.conf    # Правила firewall
 │   ├── 04-sysctl-kernel.conf                  # Параметры ядра
-│   ├── 05-network-interfaces.conf             # Сетевые интерфейсы
-│   ├── 06-ssh-server.conf                     # Конфигурация SSH
-│   ├── 07-dns-hosts.conf                      # DNS настройки
-│   ├── 08-services-status.conf                # Статус сервисов
-│   ├── 09-firewall-statistics.conf            # Статистика firewall
 │   └── README.md                               # Описание конфигураций
 │
 ├── 👥 wireguard-clients/                       # Клиентские конфигурации
-│   ├── client1.conf                            # Шаблон клиента 1
-│   ├── client2.conf                            # Шаблон клиента 2
-│   ├── client3.conf                            # Шаблон клиента 3
+│   ├── client1.conf                            # Конфигурация клиента 1
+│   ├── client2.conf                            # Конфигурация клиента 2
+│   ├── client3.conf                            # Конфигурация клиента 3
 │   └── create-client.sh                        # Скрипт создания клиентов
+│
+├── 📊 grafana-dashboards/                      # Дашборды Grafana
+│   ├── system-monitoring.json                  # Системный мониторинг
+│   ├── security-monitoring.json                # Мониторинг безопасности
+│   ├── vpn-monitoring.json                     # Мониторинг VPN
+│   └── README.md                               # Инструкции
 │
 ├── 🛠️ monitoring/                              # Мониторинг и статистика
 │   └── stats.sh                                # Скрипт сбора статистики
@@ -109,7 +153,7 @@
 │   ├── ssh-key-1775144646793                   # Приватный ключ
 │   └── ssh-key-1775144646793.pub               # Публичный ключ
 │
-└── 📸 images/                                  # Скриншоты (35 файлов)
+└── 📸 images/                                  # Скриншоты (35+ файлов)
     ├── image-1.png
     ├── image-2.png
     └── ...

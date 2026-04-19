@@ -1,0 +1,42 @@
+{
+  "dashboard": {
+    "title": "VPN Monitoring",
+    "tags": ["vpn"],
+    "timezone": "browser",
+    "schemaVersion": 16,
+    "version": 0,
+    "refresh": "30s",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Active Connections",
+        "type": "stat",
+        "gridPos": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 8
+        },
+        "targets": [],
+        "options": {
+          "colorMode": "value"
+        }
+      },
+      {
+        "id": 2,
+        "title": "Bandwidth",
+        "type": "stat",
+        "gridPos": {
+          "x": 12,
+          "y": 0,
+          "w": 12,
+          "h": 8
+        },
+        "targets": [],
+        "options": {
+          "colorMode": "value"
+        }
+      }
+    ]
+  }
+}

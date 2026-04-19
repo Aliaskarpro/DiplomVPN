@@ -1,0 +1,577 @@
+/* Custom styles for diploma presentation */
+
+:root {
+  --primary-color: #3b82f6;
+  --secondary-color: #1e3a8a;
+  --success-color: #10b981;
+  --warning-color: #f59e0b;
+  --danger-color: #ef4444;
+  --text-light: #f3f4f6;
+  --text-dark: #1f2937;
+}
+
+/* Global overrides */
+.reveal {
+  font-family: 'Arial', 'Helvetica', sans-serif;
+}
+
+.reveal h1,
+.reveal h2,
+.reveal h3,
+.reveal h4 {
+  text-transform: none;
+  font-weight: bold;
+}
+
+.reveal h1 {
+  font-size: 2.5em;
+  margin-bottom: 0.5em;
+}
+
+.reveal h2 {
+  font-size: 2em;
+  margin-bottom: 0.5em;
+  color: var(--primary-color);
+}
+
+.reveal h3 {
+  font-size: 1.5em;
+  margin-bottom: 0.3em;
+}
+
+.reveal ul {
+  list-style: none;
+}
+
+.reveal ul li {
+  margin-bottom: 0.5em;
+}
+
+.reveal ul li::before {
+  content: "• ";
+  color: var(--primary-color);
+  font-weight: bold;
+  margin-right: 0.5em;
+}
+
+/* Two columns layout */
+.two-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2em;
+  text-align: left;
+}
+
+/* Goal box */
+.goal-box {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  padding: 1.5em;
+  border-radius: 10px;
+  margin-bottom: 1em;
+}
+
+.goal-box h3 {
+  margin: 0 0 0.5em 0;
+}
+
+.goal-box p {
+  margin: 0;
+  font-size: 1.2em;
+}
+
+/* Tasks grid */
+.tasks-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1em;
+  margin-top: 1em;
+}
+
+.task-item {
+  background: rgba(59, 130, 246, 0.2);
+  padding: 1em;
+  border-radius: 8px;
+  border-left: 4px solid var(--primary-color);
+  text-align: left;
+}
+
+/* Architecture diagram */
+.architecture-diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.layer {
+  width: 80%;
+  padding: 1em;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.layer h4 {
+  margin: 0 0 0.5em 0;
+  font-size: 1.2em;
+}
+
+.layer p {
+  margin: 0;
+  font-size: 0.9em;
+}
+
+.layer-internet {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.layer-firewall {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.layer-vpn {
+  background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.layer-access {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+}
+
+.layer-apps {
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+}
+
+.arrow {
+  font-size: 2em;
+  color: var(--primary-color);
+}
+
+/* Stats box */
+.stats-box {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1em;
+  margin-top: 1em;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-number {
+  font-size: 3em;
+  font-weight: bold;
+  color: var(--success-color);
+}
+
+.stat-label {
+  font-size: 0.9em;
+  color: var(--text-light);
+}
+
+/* VPN content */
+.vpn-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2em;
+  text-align: left;
+}
+
+.performance-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1em;
+  margin-top: 1em;
+}
+
+.perf-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(59, 130, 246, 0.2);
+  padding: 1em;
+  border-radius: 8px;
+}
+
+.perf-value {
+  font-size: 2.5em;
+  font-weight: bold;
+  color: var(--success-color);
+}
+
+.perf-unit {
+  font-size: 1.2em;
+  color: var(--text-light);
+}
+
+.perf-label {
+  font-size: 0.8em;
+  color: var(--text-light);
+  margin-top: 0.5em;
+  text-align: center;
+}
+
+/* Security comparison */
+.security-comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2em;
+  margin-bottom: 1em;
+}
+
+.security-good {
+  background: rgba(16, 185, 129, 0.2);
+  padding: 1.5em;
+  border-radius: 8px;
+  border: 2px solid var(--success-color);
+  text-align: left;
+}
+
+.security-bad {
+  background: rgba(239, 68, 68, 0.2);
+  padding: 1.5em;
+  border-radius: 8px;
+  border: 2px solid var(--danger-color);
+  text-align: left;
+}
+
+.result-box {
+  background: linear-gradient(135deg, var(--success-color), #059669);
+  padding: 1em;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.result-box h3 {
+  margin: 0 0 0.5em 0;
+}
+
+.result-box p {
+  margin: 0;
+  font-size: 1.2em;
+}
+
+/* Monitoring grid */
+.monitoring-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5em;
+  text-align: left;
+}
+
+.monitoring-item {
+  background: rgba(59, 130, 246, 0.2);
+  padding: 1.5em;
+  border-radius: 8px;
+  border-left: 4px solid var(--primary-color);
+}
+
+.monitoring-item h3 {
+  margin-top: 0;
+}
+
+/* Test results */
+.test-results {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1em;
+}
+
+.test-item {
+  background: rgba(16, 185, 129, 0.2);
+  padding: 1em;
+  border-radius: 8px;
+  border-left: 4px solid var(--success-color);
+  text-align: left;
+}
+
+.test-item h4 {
+  margin: 0 0 0.5em 0;
+}
+
+.test-item p {
+  margin: 0;
+  font-size: 0.9em;
+}
+
+.test-summary {
+  margin-top: 1em;
+  padding: 1em;
+  background: linear-gradient(135deg, var(--success-color), #059669);
+  border-radius: 8px;
+  text-align: center;
+  font-size: 1.2em;
+}
+
+/* Attack statistics */
+.attack-stats {
+  text-align: center;
+}
+
+.stat-header {
+  margin-bottom: 2em;
+}
+
+.big-number {
+  font-size: 4em;
+  font-weight: bold;
+  color: var(--danger-color);
+  margin: 0.2em 0;
+}
+
+.attack-types {
+  text-align: left;
+  max-width: 80%;
+  margin: 0 auto;
+}
+
+.attack-bar {
+  margin-bottom: 1em;
+}
+
+.bar-item {
+  background: var(--primary-color);
+  padding: 0.8em;
+  border-radius: 5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Performance overview */
+.performance-overview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5em;
+  margin-bottom: 1.5em;
+}
+
+.perf-section {
+  background: rgba(59, 130, 246, 0.2);
+  padding: 1.5em;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.perf-section h3 {
+  margin-top: 0;
+}
+
+.system-load {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  padding: 1em;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.system-load h3 {
+  margin: 0 0 0.5em 0;
+}
+
+.system-load p {
+  margin: 0;
+  font-size: 1.1em;
+}
+
+/* Security layers */
+.security-layers {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+
+.security-layer {
+  padding: 1.5em;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.security-layer h4 {
+  margin: 0 0 0.5em 0;
+}
+
+.security-layer p {
+  margin: 0;
+  font-size: 0.9em;
+}
+
+.layer-1 {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.layer-2 {
+  background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.layer-3 {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+}
+
+.layer-4 {
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+}
+
+/* Demo grid */
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5em;
+}
+
+.demo-item {
+  background: rgba(59, 130, 246, 0.2);
+  padding: 1.5em;
+  border-radius: 8px;
+  border-left: 4px solid var(--primary-color);
+}
+
+.demo-item h4 {
+  margin: 0 0 0.5em 0;
+}
+
+.demo-note {
+  margin-top: 1.5em;
+  font-style: italic;
+  color: var(--text-light);
+}
+
+/* Conclusions */
+.conclusions {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 2em;
+}
+
+.conclusion-item {
+  text-align: left;
+}
+
+.conclusion-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+
+.conclusion-stat {
+  background: rgba(59, 130, 246, 0.2);
+  padding: 1em;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.stat-big {
+  font-size: 2.5em;
+  font-weight: bold;
+  color: var(--success-color);
+}
+
+/* Recommendations */
+.recommendations {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5em;
+  text-align: left;
+}
+
+.rec-column {
+  background: rgba(59, 130, 246, 0.2);
+  padding: 1.5em;
+  border-radius: 8px;
+}
+
+.rec-column h3 {
+  margin-top: 0;
+}
+
+/* Final summary */
+.final-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2em;
+}
+
+.summary-box {
+  text-align: left;
+}
+
+.summary-rating {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+
+.rating-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.8em;
+  background: rgba(59, 130, 246, 0.2);
+  border-radius: 5px;
+}
+
+.rating-badge {
+  padding: 0.5em 1em;
+  border-radius: 5px;
+  font-weight: bold;
+}
+
+.rating-badge.high {
+  background: var(--success-color);
+  color: white;
+}
+
+.final-note {
+  margin-top: 1.5em;
+  font-size: 1.3em;
+  color: var(--success-color);
+}
+
+/* Contacts */
+.contacts {
+  margin-top: 2em;
+  font-size: 1.2em;
+}
+
+.contacts p {
+  margin: 0.5em 0;
+}
+
+/* Blackout mode */
+.reveal.blackout {
+  background: black !important;
+}
+
+.reveal.blackout .slides {
+  opacity: 0;
+}
+
+/* Print styles */
+@media print {
+  .reveal .slides section {
+    page-break-after: always;
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .two-columns,
+  .vpn-content,
+  .security-comparison,
+  .monitoring-grid,
+  .test-results,
+  .performance-overview,
+  .demo-grid,
+  .conclusions,
+  .recommendations,
+  .final-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .tasks-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-box,
+  .performance-grid {
+    grid-template-columns: 1fr;
+  }
+}

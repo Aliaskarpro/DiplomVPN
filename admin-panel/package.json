@@ -1,0 +1,36 @@
+{
+  "name": "vpn-rdp-admin-panel",
+  "version": "1.0.0",
+  "description": "Web admin panel for VPN (WireGuard) and RDP (xRDP) management with Grafana integration",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python3 -m http.server 8080",
+    "api": "cd api && python3 server.py",
+    "api-prod": "cd api && gunicorn -w 4 -b 0.0.0.0:5000 server:app",
+    "install": "sudo bash install.sh",
+    "start": "npm run api-prod",
+    "logs": "sudo journalctl -u admin-panel-api -f",
+    "status": "sudo systemctl status admin-panel-api",
+    "restart": "sudo systemctl restart admin-panel-api"
+  },
+  "keywords": [
+    "vpn",
+    "wireguard",
+    "rdp",
+    "xrdp",
+    "admin",
+    "panel",
+    "grafana",
+    "monitoring"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/admin-panel.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/admin-panel/issues"
+  },
+  "homepage": "https://github.com/yourusername/admin-panel#readme"
+}

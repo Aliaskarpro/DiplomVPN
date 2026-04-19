@@ -1,0 +1,19 @@
+{
+  "name": "diploma-presentation",
+  "version": "1.0.0",
+  "description": "Дипломная презентация - Система защиты сервера",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "reveal.js": "^5.0.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "typescript": "^5.3.3",
+    "vite": "^5.0.11"
+  }
+}

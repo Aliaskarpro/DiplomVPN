@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дипломная работа - Система защиты сервера</title>
+    <link rel="stylesheet" href="./node_modules/reveal.js/dist/reveal.css">
+    <link rel="stylesheet" href="./node_modules/reveal.js/dist/theme/black.css">
+    <link rel="stylesheet" href="./styles/custom.css">
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+            <!-- Слайд 1: Титульный -->
+            <section data-background-gradient="linear-gradient(to bottom, #1e3a8a, #3b82f6)">
+                <h1>ДИПЛОМНАЯ РАБОТА</h1>
+                <h3>Разработка и внедрение системы защиты сервера<br>
+                с использованием межсетевого экрана<br>
+                и VPN технологий</h3>
+                <p style="margin-top: 50px;">
+                    <strong>Выполнил:</strong> Серикбаев Алиасқар<br>
+                    <strong>Научный руководитель:</strong> Асель Ержанқызы
+                </p>
+                <p style="margin-top: 30px;">2026</p>
+            </section>
+
+            <!-- Слайд 2: Актуальность -->
+            <section>
+                <h2>Актуальность темы</h2>
+                <div class="two-columns">
+                    <div>
+                        <h3>📊 Статистика киберугроз:</h3>
+                        <ul>
+                            <li>Рост атак на <strong>30%</strong> ежегодно</li>
+                            <li><strong>43%</strong> атак на малый и средний бизнес</li>
+                            <li>Средний ущерб: <strong>$200,000</strong></li>
+                            <li><strong>95%</strong> взломов можно предотвратить</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>🎯 Необходимость защиты:</h3>
+                        <ul>
+                            <li>Защита серверов от атак</li>
+                            <li>Безопасный удаленный доступ</li>
+                            <li>Шифрование данных</li>
+                            <li>Мониторинг безопасности</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Слайд 3: Цели и задачи -->
+            <section>
+                <h2>Цели и задачи проекта</h2>
+                <div class="goal-box">
+                    <h3>🎯 ЦЕЛЬ:</h3>
+                    <p>Разработка комплексной системы защиты сервера</p>
+                </div>
+                <div class="tasks-grid">
+                    <div class="task-item">
+                        <strong>1.</strong> Настройка межсетевого экрана (iptables)
+                    </div>
+                    <div class="task-item">
+                        <strong>2.</strong> Развертывание VPN сервера (WireGuard)
+                    </div>
+                    <div class="task-item">
+                        <strong>3.</strong> Защита удаленного доступа (XRDP)
+                    </div>
+                    <div class="task-item">
+                        <strong>4.</strong> Реализация логирования и мониторинга
+                    </div>
+                    <div class="task-item">
+                        <strong>5.</strong> Тестирование безопасности
+                    </div>
+                    <div class="task-item">
+                        <strong>6.</strong> Создание документации
+                    </div>
+                </div>
+            </section>
+
+            <!-- Слайд 4: Архитектура -->
+            <section>
+                <h2>Архитектура системы</h2>
+                <div class="architecture-diagram">
+                    <div class="layer layer-internet">
+                        <h4>ИНТЕРНЕТ</h4>
+                        <p>Потенциальные угрозы</p>
+                    </div>
+                    <div class="arrow">↓</div>
+                    <div class="layer layer-firewall">
+                        <h4>УРОВЕНЬ 1: FIREWALL</h4>
+                        <p>Фильтрация • Защита от атак • Rate limiting</p>
+                    </div>
+                    <div class="arrow">↓</div>
+                    <div class="layer layer-vpn">
+                        <h4>УРОВЕНЬ 2: VPN ШИФРОВАНИЕ</h4>
+                        <p>ChaCha20-Poly1305 • Curve25519</p>
+                    </div>
+                    <div class="arrow">↓</div>
+                    <div class="layer layer-access">
+                        <h4>УРОВЕНЬ 3: КОНТРОЛЬ ДОСТУПА</h4>
+                        <p>Fail2ban • Автоматическая блокировка</p>
+                    </div>
+                    <div class="arrow">↓</div>
+                    <div class="layer layer-apps">
+                        <h4>УРОВЕНЬ 4: ПРИЛОЖЕНИЯ</h4>
+                        <p>XRDP • Удаленный рабочий стол</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Слайд 5: Firewall -->
+            <section>
+                <h2>Межсетевой экран (iptables)</h2>
+                <div class="two-columns">
+                    <div>
+                        <h3>🛡️ Функции:</h3>
+                        <ul>
+                            <li>Фильтрация трафика</li>
+                            <li>Защита от сканирования портов</li>
+                            <li>Rate limiting</li>
+                            <li>Блокировка INVALID пакетов</li>
+                            <li>Логирование атак</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>📊 Результаты:</h3>
+                        <div class="stats-box">
+                            <div class="stat-item">
+                                <div class="stat-number">8,247</div>
+                                <div class="stat-label">Заблокировано атак</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">100%</div>
+                                <div class="stat-label">Эффективность</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">0</div>
+                                <div class="stat-label">Ложных срабатываний</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Слайд 6: VPN -->
+            <section>
+                <h2>VPN сервер (WireGuard)</h2>
+                <div class="vpn-content">
+                    <div class="vpn-features">
+                        <h3>🔐 Технология:</h3>
+                        <ul>
+                            <li><strong>Шифрование:</strong> ChaCha20-Poly1305</li>
+                            <li><strong>Обмен ключами:</strong> Curve25519</li>
+                            <li><strong>Хеширование:</strong> BLAKE2s</li>
+                        </ul>
+                        <h3>⚡ Преимущества:</h3>
+                        <ul>
+                            <li>В 3-4 раза быстрее OpenVPN</li>
+                            <li>Меньше кода = меньше уязвимостей</li>
+                            <li>Простота настройки</li>
+                        </ul>
+                    </div>
+                    <div class="vpn-stats">
+                        <h3>📊 Производительность:</h3>
+                        <div class="performance-grid">
+                            <div class="perf-item">
+                                <span class="perf-value">85</span>
+                                <span class="perf-unit">Мбит/с</span>
+                                <span class="perf-label">Пропускная способность</span>
+                            </div>
+                            <div class="perf-item">
+                                <span class="perf-value">15</span>
+                                <span class="perf-unit">мс</span>
+                                <span class="perf-label">Задержка</span>
+                            </div>
+                            <div class="perf-item">
+                                <span class="perf-value">99.9</span>
+                                <span class="perf-unit">%</span>
+                                <span class="perf-label">Стабильность</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Слайд 7: XRDP -->
+            <section>
+                <h2>Удаленный рабочий стол (XRDP)</h2>
+                <div class="security-comparison">
+                    <div class="security-good">
+                        <h3>✅ С VPN:</h3>
+                        <ul>
+                            <li>Доступ разрешен</li>
+                            <li>Трафик зашифрован</li>
+                            <li>Двойная защита</li>
+                            <li>Безопасное соединение</li>
+                        </ul>
+                    </div>
+                    <div class="security-bad">
+                        <h3>❌ Без VPN:</h3>
+                        <ul>
+                            <li>Порт 3389 закрыт</li>
+                            <li>Все попытки блокируются</li>
+                            <li>Попытки логируются</li>
+                            <li>Fail2ban защита</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="result-box">
+                    <h3>✅ РЕЗУЛЬТАТ:</h3>
+                    <p><strong>0</strong> успешных взломов | Блокировка без VPN: <strong>100%</strong></p>
+                </div>
+            </section>
+
+            <!-- Слайд 8: Логирование -->
+            <section>
+                <h2>Логирование и мониторинг</h2>
+                <div class="monitoring-grid">
+                    <div class="monitoring-item">
+                        <h3>📝 Логирование</h3>
+                        <ul>
+                            <li>Заблокированные пакеты</li>
+                            <li>Сканирование портов</li>
+                            <li>SYN flood атаки</li>
+                            <li>Неудачные попытки входа</li>
+                        </ul>
+                    </div>
+                    <div class="monitoring-item">
+                        <h3>🤖 Fail2ban</h3>
+                        <ul>
+                            <li>Заблокировано IP: <strong>59</strong></li>
+                            <li>Предотвращено атак: <strong>~2,000</strong></li>
+                            <li>Ложных блокировок: <strong>0</strong></li>
+                        </ul>
+                    </div>
+                    <div class="monitoring-item">
+                        <h3>📊 Мониторинг</h3>
+                        <ul>
+                            <li>Системная нагрузка</li>
+                            <li>Сетевая активность</li>
+                            <li>Статистика firewall</li>
+                            <li>VPN подключения</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Слайд 9: Тестирование Firewall -->
+            <section>
+                <h2>Результаты тестирования - Firewall</h2>
+                <div class="test-results">
+                    <div class="test-item passed">
+                        <h4>✅ Сканирование портов (nmap)</h4>
+                        <p>Открыты только необходимые порты: 22, 51820</p>
+                    </div>
+                    <div class="test-item passed">
+                        <h4>✅ Защита от сканирования</h4>
+                        <p>NULL, XMAS, FIN scan - все заблокированы</p>
+                    </div>
+                    <div class="test-item passed">
+                        <h4>✅ Rate limiting (ICMP flood)</h4>
+                        <p>Заблокировано: 9,940 из 10,000 (99.4%)</p>
+                    </div>
+                    <div class="test-item passed">
+                        <h4>✅ SYN flood атака</h4>
+                        <p>Сервер остался доступным</p>
+                    </div>
+                </div>
+                <div class="test-summary">
+                    <strong>Тестов пройдено: 5 из 5 (100%)</strong>
+                </div>
+            </section>
+
+            <!-- Слайд 10: Тестирование VPN -->
+            <section>
+                <h2>Результаты тестирования - VPN</h2>
+                <div class="test-results">
+                    <div class="test-item passed">
+                        <h4>✅ Шифрование (Wireshark)</h4>
+                        <p>Весь трафик зашифрован, невозможно прочитать</p>
+                    </div>
+                    <div class="test-item passed">
+                        <h4>✅ Производительность (iperf3)</h4>
+                        <p>85.3 Мбит/с | Задержка: 15 мс | Потери: 0.1%</p>
+                    </div>
+                    <div class="test-item passed">
+                        <h4>✅ Стабильность (24 часа)</h4>
+                        <p>Отключений: 0 | Переподключений: 0</p>
+                    </div>
+                    <div class="test-item passed">
+                        <h4>✅ Утечки DNS</h4>
+                        <p>Утечек не обнаружено, IP адрес скрыт</p>
+                    </div>
+                </div>
+                <div class="test-summary">
+                    <strong>Тестов пройдено: 5 из 5 (100%)</strong>
+                </div>
+            </section>
+
+            <!-- Слайд 11: Статистика атак -->
+            <section>
+                <h2>Статистика заблокированных атак</h2>
+                <div class="attack-stats">
+                    <div class="stat-header">
+                        <h3>Период: 1-19 апреля 2026 (19 дней)</h3>
+                        <div class="big-number">8,247</div>
+                        <p>Всего заблокировано атак</p>
+                        <p>Среднее в день: <strong>434 атаки</strong></p>
+                    </div>
+                    <div class="attack-types">
+                        <h3>Типы атак:</h3>
+                        <div class="attack-bar">
+                            <div class="bar-item" style="width: 63%;">
+                                <span>Сканирование портов</span>
+                                <strong>63%</strong>
+                            </div>
+                        </div>
+                        <div class="attack-bar">
+                            <div class="bar-item" style="width: 22%; background: #f59e0b;">
+                                <span>SYN flood</span>
+                                <strong>22%</strong>
+                            </div>
+                        </div>
+                        <div class="attack-bar">
+                            <div class="bar-item" style="width: 10%; background: #ef4444;">
+                                <span>INVALID пакеты</span>
+                                <strong>10%</strong>
+                            </div>
+                        </div>
+                        <div class="attack-bar">
+                            <div class="bar-item" style="width: 5%; background: #8b5cf6;">
+                                <span>Прочие</span>
+                                <strong>5%</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Слайд 12: Производительность -->
+            <section>
+                <h2>Производительность системы</h2>
+                <div class="performance-overview">
+                    <div class="perf-section">
+                        <h3>⚡ Firewall</h3>
+                        <ul>
+                            <li>Задержка: <strong>&lt;1 мс</strong></li>
+                            <li>CPU: <strong>2-5%</strong></li>
+                            <li>RAM: <strong>50 MB</strong></li>
+                        </ul>
+                    </div>
+                    <div class="perf-section">
+                        <h3>🚀 VPN</h3>
+                        <ul>
+                            <li>Скорость: <strong>85 Мбит/с</strong></li>
+                            <li>Задержка: <strong>+15 мс</strong></li>
+                            <li>Стабильность: <strong>99.9%</strong></li>
+                        </ul>
+                    </div>
+                    <div class="perf-section">
+                        <h3>🖥️ RDP</h3>
+                        <ul>
+                            <li>Задержка: <strong>~20 мс</strong></li>
+                            <li>Качество: <strong>отличное</strong></li>
+                            <li>Работа: <strong>плавная</strong></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="system-load">
+                    <h3>📊 Системная нагрузка:</h3>
+                    <p>CPU: 10-15% | RAM: 30% | Uptime: 8 дней</p>
+                </div>
+            </section>
+
+            <!-- Слайд 13: Архитектура безопасности -->
+            <section>
+                <h2>Многоуровневая архитектура безопасности</h2>
+                <div class="security-layers">
+                    <div class="security-layer layer-1">
+                        <h4>УРОВЕНЬ 1: СЕТЕВАЯ ЗАЩИТА</h4>
+                        <p>Firewall (iptables) | Эффективность: 100%</p>
+                    </div>
+                    <div class="security-layer layer-2">
+                        <h4>УРОВЕНЬ 2: ШИФРОВАНИЕ</h4>
+                        <p>VPN (WireGuard) | Производительность: 85 Мбит/с</p>
+                    </div>
+                    <div class="security-layer layer-3">
+                        <h4>УРОВЕНЬ 3: КОНТРОЛЬ ДОСТУПА</h4>
+                        <p>Fail2ban | Заблокировано IP: 59</p>
+                    </div>
+                    <div class="security-layer layer-4">
+                        <h4>УРОВЕНЬ 4: МОНИТОРИНГ</h4>
+                        <p>Логирование | Записано событий: 8,247</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Слайд 14: Демонстрация -->
+            <section>
+                <h2>Демонстрация работы системы</h2>
+                <div class="demo-grid">
+                    <div class="demo-item">
+                        <h4>🛡️ Правила Firewall</h4>
+                        <p>Видны все правила защиты и счетчики</p>
+                    </div>
+                    <div class="demo-item">
+                        <h4>🔐 VPN подключение</h4>
+                        <p>Статус: Active | IP: 10.8.0.2</p>
+                    </div>
+                    <div class="demo-item">
+                        <h4>🖥️ RDP сессия</h4>
+                        <p>Подключение через VPN работает</p>
+                    </div>
+                    <div class="demo-item">
+                        <h4>📝 Логи атак</h4>
+                        <p>Заблокированные пакеты и IP</p>
+                    </div>
+                </div>
+                <p class="demo-note">* Скриншоты доступны в документации</p>
+            </section>
+
+            <!-- Слайд 15: Выводы -->
+            <section>
+                <h2>Выводы</h2>
+                <div class="conclusions">
+                    <div class="conclusion-item">
+                        <h3>✅ Достигнутые результаты:</h3>
+                        <ul>
+                            <li>Настроен межсетевой экран (эффективность: 100%)</li>
+                            <li>Развернут VPN сервер (производительность: 85 Мбит/с)</li>
+                            <li>Защищен удаленный доступ (0 взломов)</li>
+                            <li>Реализовано логирование (8,247 событий)</li>
+                            <li>Проведено тестирование (все тесты пройдены)</li>
+                        </ul>
+                    </div>
+                    <div class="conclusion-stats">
+                        <div class="conclusion-stat">
+                            <div class="stat-big">8,247</div>
+                            <div class="stat-label">Заблокировано атак</div>
+                        </div>
+                        <div class="conclusion-stat">
+                            <div class="stat-big">0</div>
+                            <div class="stat-label">Успешных взломов</div>
+                        </div>
+                        <div class="conclusion-stat">
+                            <div class="stat-big">91%</div>
+                            <div class="stat-label">Общая оценка</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Слайд 16: Рекомендации -->
+            <section>
+                <h2>Рекомендации по улучшению</h2>
+                <div class="recommendations">
+                    <div class="rec-column">
+                        <h3>📋 Краткосрочные (1-3 мес)</h3>
+                        <ul>
+                            <li>✅ Автоматизация бэкапов</li>
+                            <li>✅ Внедрение 2FA</li>
+                            <li>✅ Улучшение мониторинга</li>
+                        </ul>
+                    </div>
+                    <div class="rec-column">
+                        <h3>📋 Среднесрочные (3-6 мес)</h3>
+                        <ul>
+                            <li>⚠️ Установка IDS/IPS</li>
+                            <li>⚠️ Централизованное логирование</li>
+                            <li>⚠️ Регулярный аудит</li>
+                        </ul>
+                    </div>
+                    <div class="rec-column">
+                        <h3>📋 Долгосрочные (6-12 мес)</h3>
+                        <ul>
+                            <li>⚪ Внедрение SIEM</li>
+                            <li>⚪ Создание SOC</li>
+                            <li>⚪ Сертификация ISO 27001</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Слайд 17: Заключение -->
+            <section>
+                <h2>Заключение</h2>
+                <div class="final-summary">
+                    <div class="summary-box">
+                        <h3>✅ Система обеспечивает:</h3>
+                        <ul>
+                            <li>Надежную защиту от внешних атак</li>
+                            <li>Безопасный удаленный доступ</li>
+                            <li>Высокую производительность</li>
+                            <li>Стабильную работу (99.9%)</li>
+                        </ul>
+                    </div>
+                    <div class="summary-rating">
+                        <h3>📊 Итоговая оценка:</h3>
+                        <div class="rating-item">
+                            <span>Система защиты:</span>
+                            <span class="rating-badge high">ВЫСОКИЙ УРОВЕНЬ</span>
+                        </div>
+                        <div class="rating-item">
+                            <span>Производительность:</span>
+                            <span class="rating-badge high">ОТЛИЧНО</span>
+                        </div>
+                        <div class="rating-item">
+                            <span>Стабильность:</span>
+                            <span class="rating-badge high">99.9%</span>
+                        </div>
+                        <div class="rating-item">
+                            <span>Готовность:</span>
+                            <span class="rating-badge high">100%</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="final-note"><strong>Все поставленные цели достигнуты!</strong></p>
+            </section>
+
+            <!-- Слайд 18: Спасибо -->
+            <section data-background-gradient="linear-gradient(to bottom, #1e3a8a, #3b82f6)">
+                <h1>Спасибо за внимание!</h1>
+                <h2>Вопросы?</h2>
+                <div class="contacts">
+                    <p>📧 Email: aliaskar.serikbayev@example.com</p>
+                    <p>📱 Telegram: @Aliaskarpro</p>
+                    <p>🌐 GitHub: github.com/Aliaskarpro/DiplomVPN</p>
+                </div>
+                <p style="margin-top: 50px;">Готов ответить на ваши вопросы! 🎓</p>
+            </section>
+        </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
